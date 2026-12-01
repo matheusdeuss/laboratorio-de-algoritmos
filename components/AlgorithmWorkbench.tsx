@@ -550,7 +550,7 @@ export function AlgorithmWorkbench({
       </section>
 
       {/* Main Workbench */}
-      <AlgorithmErrorBoundary moduleName={mod.name}>
+      <AlgorithmErrorBoundary key={mod.slug} moduleName={mod.name}>
         {!runResult || !runResult.ok || !currentStep ? (
           <div className="alert-error" role="alert">
             {runResult && !runResult.ok

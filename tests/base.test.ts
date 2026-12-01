@@ -108,6 +108,9 @@ test("inputParser lida com vazio, 1 item, repetidos, negativos, excesso e texto 
   const knapBad = parseKnapsackInput("8", "ItemSemPesoValor");
   assert.equal(knapBad.ok, false);
 
+  const knapZeroWeight = parseKnapsackInput("8", "Cabo:0:5");
+  assert.equal(knapZeroWeight.ok, false);
+
   const lcsCapped = parseLcsInput("ABCDEFGHIJKLMNOPQRST", "XYZ");
   assert.equal(lcsCapped.ok, true);
   if (lcsCapped.ok && lcsCapped.value.kind === "dp-lcs") {

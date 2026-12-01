@@ -174,10 +174,17 @@ export function parseKnapsackInput(
       };
     }
     const [name, wStr, vStr] = parts;
-    if (!name || !wStr || !vStr || !/^\d+$/.test(wStr) || !/^\d+$/.test(vStr)) {
+    if (
+      !name ||
+      !wStr ||
+      !vStr ||
+      !/^\d+$/.test(wStr) ||
+      !/^\d+$/.test(vStr) ||
+      Number(wStr) < 1
+    ) {
       return {
         ok: false,
-        error: `Peso e valor devem ser inteiros positivos em "${entry}" (ex.: Câmera:3:12).`,
+        error: `Peso (>= 1) e valor (>= 0) devem ser inteiros válidos em "${entry}" (ex.: Câmera:3:12).`,
       };
     }
     const weight = Math.max(1, Math.min(MAX_KNAPSACK_CAPACITY, Number(wStr)));
