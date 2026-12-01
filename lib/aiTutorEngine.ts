@@ -353,7 +353,7 @@ export function buildLocalTutorResponse(
     } else if (lowerQ.includes("invariante") || lowerQ.includes("prova") || lowerQ.includes("correto")) {
       customFocus = ` A corretude se apoia na invariante: *"${mod.invariant}"*.`;
     } else {
-      customFocus = ` Respondendo diretamente ao seu ponto ("${question.trim()}"): observe como a linha ${stepContext.activeLine} (\`${codeLine.trim()}\`) atua sobre \`${formatVars(stepContext.variables)}\` mantendo a regra *"${mod.invariant}"*.`;
+      customFocus = ` O motor pedagógico local não responde perguntas livres como "${question.trim()}"; ele explica o passo atual. Para uma resposta específica, pergunte sobre complexidade, memória ou invariante, ou use os botões acima.`;
     }
   }
 
