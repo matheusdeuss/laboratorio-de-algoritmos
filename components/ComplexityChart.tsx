@@ -116,7 +116,7 @@ export function ComplexityChart({
                   textAnchor="end"
                   dominantBaseline="central"
                   fill="#cbd5e1"
-                  fontSize="13"
+                  fontSize="20"
                 >
                   {tick}
                 </text>
@@ -133,7 +133,7 @@ export function ComplexityChart({
                 y={height - 10}
                 textAnchor="middle"
                 fill="#cbd5e1"
-                fontSize="13"
+                fontSize="20"
               >
                 N={sz}
               </text>
