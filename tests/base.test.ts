@@ -112,7 +112,7 @@ test("inputParser lida com vazio, 1 item, repetidos, negativos, excesso e texto 
 
   const searchAdjustedTarget = parseSearchingInput("1, 2, 3", "1000");
   assert.equal(searchAdjustedTarget.ok, true);
-  if (searchAdjustedTarget.ok) {
+  if (searchAdjustedTarget.ok && searchAdjustedTarget.value.kind === "searching") {
     assert.equal(searchAdjustedTarget.value.target, 999);
     assert.match(searchAdjustedTarget.warning ?? "", /1000 → 999/);
   }
