@@ -318,7 +318,7 @@ function renderGraph(visual: GraphVisualState): React.ReactNode {
                       textAnchor="middle"
                       dominantBaseline="central"
                       fill="#f1f5f9"
-                      fontSize="13"
+                      fontSize="18"
                       fontWeight="700"
                     >
                       {edge.weight}
@@ -352,7 +352,7 @@ function renderGraph(visual: GraphVisualState): React.ReactNode {
                   dominantBaseline="central"
                   fill="#ffffff"
                   fontWeight="700"
-                  fontSize="15"
+                  fontSize="18"
                 >
                   {node.label}
                 </text>
@@ -361,7 +361,7 @@ function renderGraph(visual: GraphVisualState): React.ReactNode {
                     y={35}
                     textAnchor="middle"
                     fill="#cbd5e1"
-                    fontSize="13"
+                    fontSize="18"
                     fontWeight="600"
                   >
                     d={distText}
