@@ -232,4 +232,75 @@ test("SlidingWindowRateLimiter e rota /api/ai-tutor validam entrada e aplicam ra
   });
   const unknownAlgoRes = await POST(unknownAlgoReq);
   assert.equal(unknownAlgoRes.status, 404);
+
+  // Security regression: x-real-ip beats forged x-forwarded-for
+  aiTutorLimiter.reset();
+  for (let i = 0; i < 15; i += 1) {
+    const r = await POST(
+      new Request("http://localhost:3000/api/ai-tutor", {
+        method: "POST",
+        headers: {
+          "x-real-ip": "198.51.100.7",
+          "x-forwarded-for": `203.0.113.${i}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          slug: "nao-existe",
+          mode: "explain",
+          question: "Teste",
+          stepContext: {
+            stepIndex: 0,
+            totalSteps: 1,
+            activeLine: 1,
+            narration: "Inicio",
+            comparisons: 0,
+            writes: 0,
+            totalOperations: 0,
+            variables: {},
+          },
+        }),
+      })
+    );
+    assert.equal(r.status, 404);
+  }
+  const spoofAttempt = await POST(
+    new Request("http://localhost:3000/api/ai-tutor", {
+      method: "POST",
+      headers: {
+        "x-real-ip": "198.51.100.7",
+        "x-forwarded-for": "203.0.113.250",
+        "content-type": "application/json",
+      },
+      body: "{}",
+    })
+  );
+  assert.equal(spoofAttempt.status, 429);
+
+  // Security regression: blocked keys cannot be evicted by flooding maxTrackedKeys
+  const strictLimiter = new SlidingWindowRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 2,
+    maxTrackedKeys: 3,
+  });
+  assert.equal(strictLimiter.check("attacker", 1000).allowed, true);
+  assert.equal(strictLimiter.check("attacker", 1100).allowed, true);
+  assert.equal(strictLimiter.check("attacker", 1200).allowed, false);
+  strictLimiter.check("other-1", 1300);
+  strictLimiter.check("other-2", 1400);
+  strictLimiter.check("other-3", 1500);
+  assert.equal(strictLimiter.check("attacker", 1600).allowed, false);
+
+  // Security regression: multibyte UTF-8 body > 8192 bytes returns 413 even when UTF-16 length < 8192
+  const multibyteBody = JSON.stringify({
+    slug: "nao-existe",
+    question: "🚀".repeat(2500),
+  });
+  const bigRes = await POST(
+    new Request("http://localhost:3000/api/ai-tutor", {
+      method: "POST",
+      headers: { "x-real-ip": "198.51.100.99", "content-type": "application/json" },
+      body: multibyteBody,
+    })
+  );
+  assert.equal(bigRes.status, 413);
 });

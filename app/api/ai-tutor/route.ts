@@ -15,6 +15,7 @@ import type { VariableScalar } from "../../../lib/types";
 const MAX_BODY_BYTES = 8192;
 const MAX_QUESTION_CHARS = 280;
 const MAX_NARRATION_CHARS = 400;
+const FORBIDDEN_PROTO_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 export const aiTutorLimiter = new SlidingWindowRateLimiter({
   windowMs: 60_000,
@@ -39,14 +40,15 @@ function sanitizeVariables(
   raw: unknown
 ): Readonly<Record<string, VariableScalar>> {
   if (!isRecord(raw)) return {};
-  const clean: Record<string, VariableScalar> = {};
+  const clean: Record<string, VariableScalar> = Object.create(null) as Record<
+    string,
+    VariableScalar
+  >;
   const entries = Object.entries(raw).slice(0, 12);
   for (const [key, value] of entries) {
     const safeKey = key.slice(0, 24);
-    if (
-      typeof value === "number" &&
-      Number.isFinite(value)
-    ) {
+    if (FORBIDDEN_PROTO_KEYS.has(safeKey)) continue;
+    if (typeof value === "number" && Number.isFinite(value)) {
       clean[safeKey] = value;
     } else if (typeof value === "boolean" || value === null) {
       clean[safeKey] = value;
@@ -54,7 +56,7 @@ function sanitizeVariables(
       clean[safeKey] = value.slice(0, 60);
     }
   }
-  return clean;
+  return { ...clean };
 }
 
 function parseStepContext(raw: unknown): TutorStepContext | null {
@@ -110,12 +112,17 @@ function parseRequestPayload(
     return { ok: false, error: "Corpo JSON inválido." };
   }
 
-  if (typeof raw.slug !== "string" || raw.slug.trim().length === 0 || raw.slug.length > 64) {
+  if (
+    typeof raw.slug !== "string" ||
+    raw.slug.trim().length === 0 ||
+    raw.slug.length > 64
+  ) {
     return { ok: false, error: "Identificador de algoritmo inválido." };
   }
 
   const mode: TutorMode = isTutorMode(raw.mode) ? raw.mode : "explain";
-  const rawQuestion = typeof raw.question === "string" ? raw.question.trim() : "";
+  const rawQuestion =
+    typeof raw.question === "string" ? raw.question.trim() : "";
   if (rawQuestion.length > MAX_QUESTION_CHARS) {
     return {
       ok: false,
@@ -139,15 +146,94 @@ function parseRequestPayload(
   };
 }
 
-function extractClientKey(req: Request): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const firstIp = forwarded.split(",")[0]?.trim();
-    if (firstIp && firstIp.length <= 64) return firstIp;
+export function extractClientKey(req: Request): string {
+  // Prioritize platform-trusted headers before generic X-Forwarded-For
+  const vercelIp = req.headers.get("x-vercel-forwarded-for");
+  if (vercelIp) {
+    const first = vercelIp.split(",")[0]?.trim();
+    if (first && first.length <= 64) return first;
   }
+
   const realIp = req.headers.get("x-real-ip")?.trim();
   if (realIp && realIp.length <= 64) return realIp;
+
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const parts = forwarded
+      .split(",")
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+    const rightmost = parts[parts.length - 1];
+    if (rightmost && rightmost.length <= 64) return rightmost;
+  }
+
   return "anonymous-local";
+}
+
+async function readBoundedBodyText(
+  req: Request,
+  maxBytes: number
+): Promise<
+  | { readonly ok: true; readonly text: string }
+  | { readonly ok: false; readonly status: 400 | 413; readonly error: string }
+> {
+  const contentLengthHeader = req.headers.get("content-length");
+  if (contentLengthHeader !== null) {
+    const declaredLength = Number(contentLengthHeader);
+    if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+      return {
+        ok: false,
+        status: 413,
+        error: "Payload acima do tamanho máximo permitido (8 KB).",
+      };
+    }
+  }
+
+  if (!req.body) {
+    return { ok: true, text: "" };
+  }
+
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBytes) {
+          await reader.cancel();
+          return {
+            ok: false,
+            status: 413,
+            error: "Payload acima do tamanho máximo permitido (8 KB).",
+          };
+        }
+        chunks.push(value);
+      }
+    }
+  } catch {
+    return {
+      ok: false,
+      status: 400,
+      error: "Não foi possível ler a requisição.",
+    };
+  }
+
+  const merged = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return { ok: true, text: new TextDecoder("utf-8").decode(merged) };
+}
+
+function payloadAllowsCloud(mode: TutorMode): boolean {
+  return mode === "explain" || mode === "counterfactual";
 }
 
 export async function POST(req: Request): Promise<NextResponse> {
@@ -170,26 +256,17 @@ export async function POST(req: Request): Promise<NextResponse> {
     );
   }
 
-  let bodyText = "";
-  try {
-    bodyText = await req.text();
-  } catch {
+  const bodyResult = await readBoundedBodyText(req, MAX_BODY_BYTES);
+  if (!bodyResult.ok) {
     return NextResponse.json(
-      { error: "Não foi possível ler a requisição." },
-      { status: 400 }
-    );
-  }
-
-  if (bodyText.length > MAX_BODY_BYTES) {
-    return NextResponse.json(
-      { error: "Payload acima do tamanho máximo permitido (8 KB)." },
-      { status: 413 }
+      { error: bodyResult.error },
+      { status: bodyResult.status }
     );
   }
 
   let rawJson: unknown;
   try {
-    rawJson = JSON.parse(bodyText);
+    rawJson = JSON.parse(bodyResult.text);
   } catch {
     return NextResponse.json(
       { error: "Formato JSON malformado." },
@@ -210,10 +287,9 @@ export async function POST(req: Request): Promise<NextResponse> {
     );
   }
 
-  const cloudResult =
-    parsed.value.mode === "explain" || payloadAllowsCloud(parsed.value.mode)
-      ? await tryCloudLlmResponse(mod, parsed.value)
-      : null;
+  const cloudResult = payloadAllowsCloud(parsed.value.mode)
+    ? await tryCloudLlmResponse(mod, parsed.value)
+    : null;
 
   const finalPayload =
     cloudResult ?? buildLocalTutorResponse(mod, parsed.value);
@@ -225,8 +301,4 @@ export async function POST(req: Request): Promise<NextResponse> {
       "X-RateLimit-Remaining": String(limitDecision.remaining),
     },
   });
-}
-
-function payloadAllowsCloud(mode: TutorMode): boolean {
-  return mode === "explain" || mode === "counterfactual";
 }

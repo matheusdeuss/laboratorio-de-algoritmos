@@ -41,9 +41,25 @@ export class SlidingWindowRateLimiter {
     if (!this.buckets.has(key) && this.buckets.size >= this.maxTrackedKeys) {
       this.prune(cutoff);
       if (this.buckets.size >= this.maxTrackedKeys) {
-        const firstKey = this.buckets.keys().next().value;
-        if (typeof firstKey === "string") {
-          this.buckets.delete(firstKey);
+        // Evict only a non-blocked key with the fewest hits; never evict blocked keys
+        let victimKey: string | null = null;
+        let minCount = this.maxRequests;
+        for (const [candidateKey, timestamps] of this.buckets.entries()) {
+          if (timestamps.length < minCount) {
+            minCount = timestamps.length;
+            victimKey = candidateKey;
+            if (minCount <= 1) break;
+          }
+        }
+
+        if (victimKey !== null) {
+          this.buckets.delete(victimKey);
+        } else {
+          return {
+            allowed: false,
+            remaining: 0,
+            retryAfterSeconds: Math.ceil(this.windowMs / 1000),
+          };
         }
       }
     }
