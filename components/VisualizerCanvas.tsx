@@ -306,10 +306,10 @@ function renderGraph(visual: GraphVisualState): React.ReactNode {
                 {visual.weighted ? (
                   <g transform={`translate(${mx}, ${my})`}>
                     <rect
-                      x={-15}
-                      y={-11}
-                      width={30}
-                      height={22}
+                      x={-18}
+                      y={-12}
+                      width={36}
+                      height={24}
                       rx={6}
                       fill="#0f1629"
                       stroke="#475569"
@@ -363,6 +363,10 @@ function renderGraph(visual: GraphVisualState): React.ReactNode {
                     fill="#cbd5e1"
                     fontSize="18"
                     fontWeight="600"
+                    paintOrder="stroke"
+                    stroke="#080d1a"
+                    strokeWidth={3.5}
+                    strokeLinejoin="round"
                   >
                     d={distText}
                   </text>

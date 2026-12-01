@@ -100,21 +100,34 @@ test("inputParser lida com vazio, 1 item, repetidos, negativos, excesso e texto 
     assert.match(adjustedList.warning ?? "", /2\.6 → 3/);
   }
 
-  const adjustedTarget = parseTargetNumber("-1200.5");
-  assert.equal(adjustedTarget.ok, true);
-  if (adjustedTarget.ok) {
-    assert.equal(adjustedTarget.value, -999);
-    assert.match(adjustedTarget.warning ?? "", /-1200\.5 → -999/);
+  const validMinTarget = parseTargetNumber("-999");
+  assert.equal(validMinTarget.ok, true);
+  if (validMinTarget.ok) {
+    assert.equal(validMinTarget.value, -999);
+    assert.equal(validMinTarget.warning, undefined);
   }
+
+  const decimalTarget = parseTargetNumber("999.4");
+  assert.equal(decimalTarget.ok, false);
+
+  const outOfRangeLowTarget = parseTargetNumber("-1200.5");
+  assert.equal(outOfRangeLowTarget.ok, false);
 
   const searchBadTarget = parseSearchingInput("1, 2, 3", "xyz");
   assert.equal(searchBadTarget.ok, false);
 
-  const searchAdjustedTarget = parseSearchingInput("1, 2, 3", "1000");
-  assert.equal(searchAdjustedTarget.ok, true);
-  if (searchAdjustedTarget.ok && searchAdjustedTarget.value.kind === "searching") {
-    assert.equal(searchAdjustedTarget.value.target, 999);
-    assert.match(searchAdjustedTarget.warning ?? "", /1000 → 999/);
+  const searchOutOfRangeTarget = parseSearchingInput("1, 2, 999", "5000");
+  assert.equal(searchOutOfRangeTarget.ok, false);
+
+  const searchDecimalTarget = parseSearchingInput("1, 2, 999", "999.4");
+  assert.equal(searchDecimalTarget.ok, false);
+
+  const searchAdjustedList = parseSearchingInput("5000, 2, 3", "2");
+  assert.equal(searchAdjustedList.ok, true);
+  if (searchAdjustedList.ok && searchAdjustedList.value.kind === "searching") {
+    assert.deepEqual(searchAdjustedList.value.values, [999, 2, 3]);
+    assert.equal(searchAdjustedList.value.target, 2);
+    assert.match(searchAdjustedList.warning ?? "", /5000 → 999/);
   }
 
   const fibNeg = parseFibInput("-2");

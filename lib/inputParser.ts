@@ -79,27 +79,27 @@ export function parseNumberList(raw: string): ParseResult<readonly number[]> {
 
 export function parseTargetNumber(raw: string): ParseResult<number> {
   const trimmed = raw.trim();
-  if (trimmed === "" || !/^[+-]?\d+(\.\d+)?$/.test(trimmed)) {
+  if (trimmed === "" || !/^[+-]?\d+$/.test(trimmed)) {
     return {
       ok: false,
-      error: "Informe um número alvo válido para a busca (ex.: 23 ou -5).",
+      error: `Informe um número alvo inteiro entre ${MIN_NUMBER_VALUE} e ${MAX_NUMBER_VALUE} (ex.: 23 ou -5).`,
     };
   }
   const num = Number(trimmed);
-  if (!Number.isFinite(num)) {
-    return { ok: false, error: "Número alvo fora do intervalo suportado." };
+  if (
+    !Number.isFinite(num) ||
+    !Number.isInteger(num) ||
+    num < MIN_NUMBER_VALUE ||
+    num > MAX_NUMBER_VALUE
+  ) {
+    return {
+      ok: false,
+      error: `Número alvo fora do intervalo suportado (${MIN_NUMBER_VALUE} a ${MAX_NUMBER_VALUE}).`,
+    };
   }
-  const value = Math.max(
-    MIN_NUMBER_VALUE,
-    Math.min(MAX_NUMBER_VALUE, Math.round(num))
-  );
-  const adjustment = adjustmentWarning(trimmed, value);
   return {
     ok: true,
-    value,
-    warning: adjustment
-      ? `Valor ajustado para inteiro entre ${MIN_NUMBER_VALUE} e ${MAX_NUMBER_VALUE}: ${adjustment}.`
-      : undefined,
+    value: num === 0 ? 0 : num,
   };
 }
 
@@ -128,7 +128,7 @@ export function parseSearchingInput(
       values: listRes.value,
       target: targetRes.value,
     },
-    warning: joinWarnings(listRes.warning, targetRes.warning),
+    warning: listRes.warning,
   };
 }
 
