@@ -32,12 +32,12 @@ export function ComplexityChart({
   const maxSize = allSizes[allSizes.length - 1] ?? 10;
   const maxOps = Math.max(1, ...allPoints.map((p) => p.operations));
 
-  const padLeft = 58;
-  const padRight = 24;
-  const padTop = 22;
+  const padLeft = 56;
+  const padRight = 22;
+  const padTop = 20;
   const padBottom = 38;
-  const width = 680;
-  const height = 270;
+  const width = 520;
+  const height = 250;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
@@ -115,8 +115,8 @@ export function ComplexityChart({
                   y={y}
                   textAnchor="end"
                   dominantBaseline="central"
-                  fill="#94a3b8"
-                  fontSize="11"
+                  fill="#cbd5e1"
+                  fontSize="13"
                 >
                   {tick}
                 </text>
@@ -130,10 +130,10 @@ export function ComplexityChart({
               <text
                 key={`xtick-${sz}`}
                 x={x}
-                y={height - 12}
+                y={height - 10}
                 textAnchor="middle"
-                fill="#94a3b8"
-                fontSize="11"
+                fill="#cbd5e1"
+                fontSize="13"
               >
                 N={sz}
               </text>

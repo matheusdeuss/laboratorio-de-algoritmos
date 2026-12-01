@@ -165,14 +165,15 @@ export function AlgorithmWorkbench({
     return () => window.clearTimeout(timer);
   }, [isPlaying, boundedIndex, totalSteps, speedMultiplier]);
 
-  // Keyboard shortcuts when not focused on form controls
+  // Keyboard shortcuts when not focused on interactive controls
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
       const target = e.target;
       if (
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement
+        target instanceof HTMLElement &&
+        target.closest(
+          "button, a, input, textarea, select, [role='tab'], [role='button']"
+        )
       ) {
         return;
       }
@@ -564,7 +565,7 @@ export function AlgorithmWorkbench({
               <div className="card">
                 <VisualizerCanvas visual={currentStep.visual} />
 
-                {/* Narration box */}
+                {/* Narration box + inline active pseudocode line for compact screens */}
                 <div
                   style={{
                     marginTop: 12,
@@ -576,10 +577,26 @@ export function AlgorithmWorkbench({
                   }}
                   aria-live="polite"
                 >
-                  <strong style={{ color: "var(--accent-cyan)" }}>
-                    Passo {boundedIndex + 1}/{totalSteps}:
-                  </strong>{" "}
-                  {currentStep.narration}
+                  <div>
+                    <strong style={{ color: "var(--accent-cyan)" }}>
+                      Passo {boundedIndex + 1}/{totalSteps}:
+                    </strong>{" "}
+                    {currentStep.narration}
+                  </div>
+                  <div
+                    style={{
+                      marginTop: 6,
+                      fontSize: "0.78rem",
+                      color: "var(--text-secondary)",
+                      fontFamily:
+                        'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace',
+                    }}
+                  >
+                    Linha {currentStep.activeLine}:{" "}
+                    <span style={{ color: "#ffffff", fontWeight: 600 }}>
+                      {(mod.pseudocode[currentStep.activeLine - 1] ?? "").trim()}
+                    </span>
+                  </div>
                 </div>
 
                 {boundedIndex === totalSteps - 1 ? (
