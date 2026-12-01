@@ -12,6 +12,19 @@ export type ParseResult<T> =
   | { readonly ok: true; readonly value: T; readonly warning?: string }
   | { readonly ok: false; readonly error: string };
 
+function adjustmentWarning(raw: string, value: number): string | undefined {
+  const parsed = Number(raw);
+  if (!raw.includes(".") && Number.isInteger(parsed) && parsed === value) {
+    return undefined;
+  }
+  return `${raw} → ${value}`;
+}
+
+function joinWarnings(...warnings: readonly (string | undefined)[]): string | undefined {
+  const notes = warnings.filter((warning): warning is string => Boolean(warning));
+  return notes.length > 0 ? notes.join(" ") : undefined;
+}
+
 export function parseNumberList(raw: string): ParseResult<readonly number[]> {
   const trimmed = raw.trim();
   if (trimmed === "") {
@@ -20,6 +33,7 @@ export function parseNumberList(raw: string): ParseResult<readonly number[]> {
 
   const tokens = trimmed.split(/[\s,;]+/).filter((t) => t.length > 0);
   const parsed: number[] = [];
+  const adjusted: string[] = [];
 
   for (const token of tokens) {
     if (!/^[+-]?\d+(\.\d+)?$/.test(token)) {
@@ -40,17 +54,27 @@ export function parseNumberList(raw: string): ParseResult<readonly number[]> {
       Math.min(MAX_NUMBER_VALUE, Math.round(num))
     );
     parsed.push(clamped);
+    const adjustment = adjustmentWarning(token, clamped);
+    if (adjustment) adjusted.push(adjustment);
   }
+
+  const adjustmentNotice =
+    adjusted.length > 0
+      ? `Valores ajustados para inteiros entre ${MIN_NUMBER_VALUE} e ${MAX_NUMBER_VALUE}: ${adjusted.join(", ")}.`
+      : undefined;
 
   if (parsed.length > MAX_ARRAY_ITEMS) {
     return {
       ok: true,
       value: parsed.slice(0, MAX_ARRAY_ITEMS),
-      warning: `Entrada limitada aos primeiros ${MAX_ARRAY_ITEMS} itens para manter a animação fluida.`,
+      warning: joinWarnings(
+        adjustmentNotice,
+        `Entrada limitada aos primeiros ${MAX_ARRAY_ITEMS} itens para manter a animação fluida.`
+      ),
     };
   }
 
-  return { ok: true, value: parsed };
+  return { ok: true, value: parsed, warning: adjustmentNotice };
 }
 
 export function parseTargetNumber(raw: string): ParseResult<number> {
@@ -65,12 +89,17 @@ export function parseTargetNumber(raw: string): ParseResult<number> {
   if (!Number.isFinite(num)) {
     return { ok: false, error: "Número alvo fora do intervalo suportado." };
   }
+  const value = Math.max(
+    MIN_NUMBER_VALUE,
+    Math.min(MAX_NUMBER_VALUE, Math.round(num))
+  );
+  const adjustment = adjustmentWarning(trimmed, value);
   return {
     ok: true,
-    value: Math.max(
-      MIN_NUMBER_VALUE,
-      Math.min(MAX_NUMBER_VALUE, Math.round(num))
-    ),
+    value,
+    warning: adjustment
+      ? `Valor ajustado para inteiro entre ${MIN_NUMBER_VALUE} e ${MAX_NUMBER_VALUE}: ${adjustment}.`
+      : undefined,
   };
 }
 
@@ -99,7 +128,7 @@ export function parseSearchingInput(
       values: listRes.value,
       target: targetRes.value,
     },
-    warning: listRes.warning,
+    warning: joinWarnings(listRes.warning, targetRes.warning),
   };
 }
 
