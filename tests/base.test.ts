@@ -4,8 +4,10 @@ import {
   parseFibInput,
   parseKnapsackInput,
   parseLcsInput,
+  parseNumberList,
   parseSearchingInput,
   parseSortingInput,
+  parseTargetNumber,
   MAX_ARRAY_ITEMS,
 } from "../lib/inputParser";
 import { MAX_TRACE_STEPS, runAlgorithmSafely } from "../lib/runner";
@@ -90,8 +92,30 @@ test("inputParser lida com vazio, 1 item, repetidos, negativos, excesso e texto 
   const invalid = parseSortingInput("10, abc, 20");
   assert.equal(invalid.ok, false);
 
+  const adjustedList = parseNumberList("5000, -5000, 2.6");
+  assert.equal(adjustedList.ok, true);
+  if (adjustedList.ok) {
+    assert.deepEqual(adjustedList.value, [999, -999, 3]);
+    assert.match(adjustedList.warning ?? "", /5000 → 999/);
+    assert.match(adjustedList.warning ?? "", /2\.6 → 3/);
+  }
+
+  const adjustedTarget = parseTargetNumber("-1200.5");
+  assert.equal(adjustedTarget.ok, true);
+  if (adjustedTarget.ok) {
+    assert.equal(adjustedTarget.value, -999);
+    assert.match(adjustedTarget.warning ?? "", /-1200\.5 → -999/);
+  }
+
   const searchBadTarget = parseSearchingInput("1, 2, 3", "xyz");
   assert.equal(searchBadTarget.ok, false);
+
+  const searchAdjustedTarget = parseSearchingInput("1, 2, 3", "1000");
+  assert.equal(searchAdjustedTarget.ok, true);
+  if (searchAdjustedTarget.ok) {
+    assert.equal(searchAdjustedTarget.value.target, 999);
+    assert.match(searchAdjustedTarget.warning ?? "", /1000 → 999/);
+  }
 
   const fibNeg = parseFibInput("-2");
   assert.equal(fibNeg.ok, false);
@@ -203,6 +227,24 @@ test("SlidingWindowRateLimiter e rota /api/ai-tutor validam entrada e aplicam ra
   });
   assert.equal(localTutor.engine, "local-pedagogical");
   assert.ok(localTutor.generatedInput);
+
+  const unsupportedQuestion = buildLocalTutorResponse(dummyModule, {
+    slug: "dummy-sort",
+    mode: "explain",
+    question: "por que n log n?",
+    stepContext: {
+      stepIndex: 0,
+      totalSteps: 1,
+      activeLine: 1,
+      narration: "Teste",
+      comparisons: 1,
+      writes: 0,
+      totalOperations: 1,
+      variables: { i: 0 },
+    },
+  });
+  assert.match(unsupportedQuestion.answer, /não responde perguntas livres/);
+  assert.doesNotMatch(unsupportedQuestion.answer, /Respondendo diretamente/);
 
   aiTutorLimiter.reset();
 
