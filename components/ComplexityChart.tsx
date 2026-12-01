@@ -32,8 +32,8 @@ export function ComplexityChart({
   const maxSize = allSizes[allSizes.length - 1] ?? 10;
   const maxOps = Math.max(1, ...allPoints.map((p) => p.operations));
 
-  const padLeft = 56;
-  const padRight = 22;
+  const padLeft = 66;
+  const padRight = 44;
   const padTop = 20;
   const padBottom = 38;
   const width = 520;
@@ -45,6 +45,27 @@ export function ComplexityChart({
     if (maxSize === minSize) return padLeft + plotW / 2;
     return padLeft + ((size - minSize) / (maxSize - minSize)) * plotW;
   };
+
+  const minLabelGap = 64;
+  const lastSize = allSizes[allSizes.length - 1];
+  const lastX = lastSize !== undefined ? toX(lastSize) : 0;
+  const visibleSizes: number[] = [];
+  let prevLabelX = -Infinity;
+  for (let i = 0; i < allSizes.length; i++) {
+    const sz = allSizes[i];
+    if (sz === undefined) continue;
+    const x = toX(sz);
+    const isFirst = i === 0;
+    const isLast = i === allSizes.length - 1;
+    if (
+      isFirst ||
+      isLast ||
+      (x - prevLabelX >= minLabelGap && lastX - x >= minLabelGap)
+    ) {
+      visibleSizes.push(sz);
+      prevLabelX = x;
+    }
+  }
 
   const toY = (ops: number): number => {
     return padTop + plotH - (ops / maxOps) * plotH;
@@ -116,7 +137,7 @@ export function ComplexityChart({
                   textAnchor="end"
                   dominantBaseline="central"
                   fill="#cbd5e1"
-                  fontSize="13"
+                  fontSize="20"
                 >
                   {tick}
                 </text>
@@ -124,7 +145,7 @@ export function ComplexityChart({
             );
           })}
 
-          {allSizes.map((sz) => {
+          {visibleSizes.map((sz) => {
             const x = toX(sz);
             return (
               <text
@@ -133,7 +154,7 @@ export function ComplexityChart({
                 y={height - 10}
                 textAnchor="middle"
                 fill="#cbd5e1"
-                fontSize="13"
+                fontSize="20"
               >
                 N={sz}
               </text>

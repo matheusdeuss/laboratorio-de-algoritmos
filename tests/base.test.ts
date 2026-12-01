@@ -4,8 +4,10 @@ import {
   parseFibInput,
   parseKnapsackInput,
   parseLcsInput,
+  parseNumberList,
   parseSearchingInput,
   parseSortingInput,
+  parseTargetNumber,
   MAX_ARRAY_ITEMS,
 } from "../lib/inputParser";
 import { MAX_TRACE_STEPS, runAlgorithmSafely } from "../lib/runner";
@@ -90,8 +92,43 @@ test("inputParser lida com vazio, 1 item, repetidos, negativos, excesso e texto 
   const invalid = parseSortingInput("10, abc, 20");
   assert.equal(invalid.ok, false);
 
+  const adjustedList = parseNumberList("5000, -5000, 2.6");
+  assert.equal(adjustedList.ok, true);
+  if (adjustedList.ok) {
+    assert.deepEqual(adjustedList.value, [999, -999, 3]);
+    assert.match(adjustedList.warning ?? "", /5000 → 999/);
+    assert.match(adjustedList.warning ?? "", /2\.6 → 3/);
+  }
+
+  const validMinTarget = parseTargetNumber("-999");
+  assert.equal(validMinTarget.ok, true);
+  if (validMinTarget.ok) {
+    assert.equal(validMinTarget.value, -999);
+    assert.equal(validMinTarget.warning, undefined);
+  }
+
+  const decimalTarget = parseTargetNumber("999.4");
+  assert.equal(decimalTarget.ok, false);
+
+  const outOfRangeLowTarget = parseTargetNumber("-1200.5");
+  assert.equal(outOfRangeLowTarget.ok, false);
+
   const searchBadTarget = parseSearchingInput("1, 2, 3", "xyz");
   assert.equal(searchBadTarget.ok, false);
+
+  const searchOutOfRangeTarget = parseSearchingInput("1, 2, 999", "5000");
+  assert.equal(searchOutOfRangeTarget.ok, false);
+
+  const searchDecimalTarget = parseSearchingInput("1, 2, 999", "999.4");
+  assert.equal(searchDecimalTarget.ok, false);
+
+  const searchAdjustedList = parseSearchingInput("5000, 2, 3", "2");
+  assert.equal(searchAdjustedList.ok, true);
+  if (searchAdjustedList.ok && searchAdjustedList.value.kind === "searching") {
+    assert.deepEqual(searchAdjustedList.value.values, [999, 2, 3]);
+    assert.equal(searchAdjustedList.value.target, 2);
+    assert.match(searchAdjustedList.warning ?? "", /5000 → 999/);
+  }
 
   const fibNeg = parseFibInput("-2");
   assert.equal(fibNeg.ok, false);
@@ -203,6 +240,24 @@ test("SlidingWindowRateLimiter e rota /api/ai-tutor validam entrada e aplicam ra
   });
   assert.equal(localTutor.engine, "local-pedagogical");
   assert.ok(localTutor.generatedInput);
+
+  const unsupportedQuestion = buildLocalTutorResponse(dummyModule, {
+    slug: "dummy-sort",
+    mode: "explain",
+    question: "por que n log n?",
+    stepContext: {
+      stepIndex: 0,
+      totalSteps: 1,
+      activeLine: 1,
+      narration: "Teste",
+      comparisons: 1,
+      writes: 0,
+      totalOperations: 1,
+      variables: { i: 0 },
+    },
+  });
+  assert.match(unsupportedQuestion.answer, /não responde perguntas livres/);
+  assert.doesNotMatch(unsupportedQuestion.answer, /Respondendo diretamente/);
 
   aiTutorLimiter.reset();
 
