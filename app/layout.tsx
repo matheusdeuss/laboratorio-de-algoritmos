@@ -26,7 +26,10 @@ export default function RootLayout({
             </Link>
             <nav className="nav-links" aria-label="Navegação principal">
               <Link href="/" className="pill-btn">
-                Catálogo &amp; Arena
+                Catálogo
+              </Link>
+              <Link href="/#arena" className="pill-btn">
+                Modo Arena
               </Link>
             </nav>
           </div>

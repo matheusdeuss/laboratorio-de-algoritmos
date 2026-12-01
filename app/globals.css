@@ -75,11 +75,11 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 64px;
+  gap: 10px;
+  min-height: 56px;
   flex-wrap: wrap;
-  padding-top: 8px;
-  padding-bottom: 8px;
+  padding-top: 6px;
+  padding-bottom: 6px;
 }
 
 .brand-link {
@@ -116,8 +116,8 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 38px;
-  padding: 6px 13px;
+  min-height: 44px;
+  padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
@@ -150,7 +150,7 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 16px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(56, 189, 248, 0.55);
@@ -176,7 +176,7 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
@@ -312,11 +312,13 @@ textarea {
 
 .pseudocode-line {
   display: flex;
+  align-items: flex-start;
   gap: 12px;
   padding: 5px 12px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   border-left: 3px solid transparent;
-  white-space: pre;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .pseudocode-line[data-active="true"] {
@@ -328,9 +330,14 @@ textarea {
 
 .line-num {
   user-select: none;
-  min-width: 22px;
+  flex-shrink: 0;
+  min-width: 24px;
   text-align: right;
-  color: #64748b;
+  color: #94a3b8;
+}
+
+.pseudocode-line[data-active="true"] .line-num {
+  color: #e2e8f0;
 }
 
 .metrics-strip {
@@ -451,6 +458,32 @@ textarea {
   background: var(--bg-surface);
   color: var(--text-secondary);
   font-weight: 600;
+}
+
+.dp-table th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #0f1629;
+  max-width: 112px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 12px;
+  }
+
+  .bars-stage {
+    min-height: 190px;
+    padding: 18px 6px 8px;
+  }
+
+  .bar-column {
+    height: 155px;
+  }
 }
 
 .alert-error {

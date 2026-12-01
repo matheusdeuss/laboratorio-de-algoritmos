@@ -82,10 +82,26 @@ export function ArenaDuel(): React.ReactNode {
       ? rightRun.trace.steps[Math.min(tick, rightRun.trace.steps.length - 1)]
       : undefined;
 
+  const leftOps = leftStep ? leftStep.metrics.totalOperations : 0;
+  const rightOps = rightStep ? rightStep.metrics.totalOperations : 0;
+  const isFinished = maxSteps > 0 && tick >= maxSteps - 1;
+
+  let duelVerdict: string | null = null;
+  if (isFinished) {
+    if (leftOps < rightOps) {
+      duelVerdict = `${leftMod.name} venceu o duelo: ${leftOps} × ${rightOps} operações!`;
+    } else if (rightOps < leftOps) {
+      duelVerdict = `${rightMod.name} venceu o duelo: ${rightOps} × ${leftOps} operações!`;
+    } else {
+      duelVerdict = `Empate técnico: ambos concluíram com ${leftOps} operações.`;
+    }
+  }
+
   return (
     <section
+      id="arena"
       className="card"
-      style={{ marginTop: 28 }}
+      style={{ marginTop: 28, scrollMarginTop: 72 }}
       aria-label="Modo Arena: duelo lado a lado entre algoritmos"
     >
       <div
@@ -175,6 +191,24 @@ export function ArenaDuel(): React.ReactNode {
           </button>
         </div>
       </div>
+
+      {duelVerdict ? (
+        <div
+          style={{
+            marginBottom: 14,
+            padding: "10px 14px",
+            borderRadius: "var(--radius-sm)",
+            background: "rgba(52, 211, 153, 0.16)",
+            border: "1px solid rgba(52, 211, 153, 0.5)",
+            color: "#a7f3d0",
+            fontWeight: 700,
+            fontSize: "0.92rem",
+          }}
+          role="status"
+        >
+          🏆 {duelVerdict}
+        </div>
+      ) : null}
 
       <div className="workbench-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
         <div

@@ -15,6 +15,34 @@ function isTutorResponse(val: unknown): val is TutorResponsePayload {
   );
 }
 
+function renderFormattedText(raw: string): React.ReactNode {
+  const tokens = raw.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g);
+  return tokens.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return <strong key={idx}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          style={{
+            padding: "1px 5px",
+            borderRadius: 4,
+            background: "var(--bg-elevated)",
+            color: "var(--accent-cyan)",
+          }}
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return <em key={idx}>{part.slice(1, -1)}</em>;
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
 export function AiTutorPanel({
   slug,
   algorithmName,
@@ -210,7 +238,7 @@ export function AiTutorPanel({
           }}
         >
           <p style={{ margin: "0 0 10px", color: "var(--text-primary)" }}>
-            {reply.answer}
+            {renderFormattedText(reply.answer)}
           </p>
 
           {reply.quiz ? (

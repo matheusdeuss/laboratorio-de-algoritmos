@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import type {
   BarState,
   BarsVisualState,
@@ -58,7 +58,7 @@ function renderBars(visual: BarsVisualState): React.ReactNode {
             >
               <span
                 style={{
-                  fontSize: visual.values.length > 20 ? "0.66rem" : "0.75rem",
+                  fontSize: visual.values.length > 20 ? "0.68rem" : "0.76rem",
                   color: "var(--text-secondary)",
                   marginBottom: 4,
                   fontVariantNumeric: "tabular-nums",
@@ -76,7 +76,7 @@ function renderBars(visual: BarsVisualState): React.ReactNode {
               />
               <span
                 style={{
-                  fontSize: "0.68rem",
+                  fontSize: "0.7rem",
                   color: "var(--text-muted)",
                   marginTop: 4,
                 }}
@@ -94,7 +94,7 @@ function renderBars(visual: BarsVisualState): React.ReactNode {
           gap: 12,
           marginTop: 10,
           fontSize: "0.78rem",
-          color: "var(--text-muted)",
+          color: "var(--text-secondary)",
         }}
       >
         <span>
@@ -165,11 +165,14 @@ function renderSearch(visual: SearchVisualState): React.ReactNode {
                 style={{
                   background: SEARCH_BG[state],
                   borderColor: SEARCH_BORDER[state],
-                  opacity: state === "eliminated" ? 0.38 : 1,
-                  transform: state === "checking" || state === "found" ? "scale(1.06)" : "none",
+                  opacity: state === "eliminated" ? 0.4 : 1,
+                  transform:
+                    state === "checking" || state === "found"
+                      ? "scale(1.06)"
+                      : "none",
                 }}
               >
-                <span style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>
+                <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
                   [{idx}]
                 </span>
                 <strong style={{ fontSize: "1.05rem", margin: "2px 0" }}>
@@ -180,7 +183,7 @@ function renderSearch(visual: SearchVisualState): React.ReactNode {
                     <span
                       key={p.label}
                       style={{
-                        fontSize: "0.66rem",
+                        fontSize: "0.68rem",
                         padding: "1px 5px",
                         borderRadius: 4,
                         background: "#38bdf8",
@@ -206,9 +209,9 @@ const NODE_FILL: Readonly<Record<GraphNodeState, string>> = {
   start: "#0284c7",
   target: "#7c3aed",
   frontier: "#d97706",
-  current: "#eab308",
+  current: "#ca8a04",
   visited: "#334155",
-  path: "#10b981",
+  path: "#059669",
 };
 
 const EDGE_STROKE: Readonly<Record<GraphEdgeState, string>> = {
@@ -236,6 +239,10 @@ function lookupEdgeState(
 
 function renderGraph(visual: GraphVisualState): React.ReactNode {
   const nodeMap = new Map(visual.nodes.map((n) => [n.id, n]));
+  const svgW = 480;
+  const svgH = 310;
+  const padX = 36;
+  const padY = 34;
 
   return (
     <div>
@@ -244,11 +251,11 @@ function renderGraph(visual: GraphVisualState): React.ReactNode {
           background: "#080d1a",
           borderRadius: "var(--radius-md)",
           border: "1px solid var(--border-subtle)",
-          padding: 8,
+          padding: 6,
         }}
       >
         <svg
-          viewBox="0 0 600 320"
+          viewBox={`0 0 ${svgW} ${svgH}`}
           style={{ width: "100%", height: "auto", display: "block" }}
           role="img"
           aria-label="Grafo interativo do algoritmo"
@@ -257,13 +264,13 @@ function renderGraph(visual: GraphVisualState): React.ReactNode {
             <marker
               id="arrow-default"
               viewBox="0 0 10 10"
-              refX="22"
+              refX="23"
               refY="5"
               markerWidth="6"
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8" />
             </marker>
           </defs>
 
@@ -271,10 +278,10 @@ function renderGraph(visual: GraphVisualState): React.ReactNode {
             const u = nodeMap.get(edge.from);
             const v = nodeMap.get(edge.to);
             if (!u || !v) return null;
-            const x1 = (u.x / 100) * 540 + 30;
-            const y1 = (u.y / 100) * 260 + 30;
-            const x2 = (v.x / 100) * 540 + 30;
-            const y2 = (v.y / 100) * 260 + 30;
+            const x1 = (u.x / 100) * (svgW - padX * 2) + padX;
+            const y1 = (u.y / 100) * (svgH - padY * 2 - 14) + padY;
+            const x2 = (v.x / 100) * (svgW - padX * 2) + padX;
+            const y2 = (v.y / 100) * (svgH - padY * 2 - 14) + padY;
             const mx = (x1 + x2) / 2;
             const my = (y1 + y2) / 2;
             const state = lookupEdgeState(
@@ -283,7 +290,7 @@ function renderGraph(visual: GraphVisualState): React.ReactNode {
               edge.to,
               visual.directed
             );
-            const strokeWidth = state === "path" || state === "active" ? 4 : 2;
+            const strokeWidth = state === "path" || state === "active" ? 4 : 2.2;
 
             return (
               <g key={`${edge.from}-${edge.to}-${idx}`}>
@@ -299,19 +306,19 @@ function renderGraph(visual: GraphVisualState): React.ReactNode {
                 {visual.weighted ? (
                   <g transform={`translate(${mx}, ${my})`}>
                     <rect
-                      x={-13}
-                      y={-10}
-                      width={26}
-                      height={20}
-                      rx={5}
+                      x={-15}
+                      y={-11}
+                      width={30}
+                      height={22}
+                      rx={6}
                       fill="#0f1629"
-                      stroke="#334155"
+                      stroke="#475569"
                     />
                     <text
                       textAnchor="middle"
                       dominantBaseline="central"
-                      fill="#e2e8f0"
-                      fontSize="11"
+                      fill="#f1f5f9"
+                      fontSize="13"
                       fontWeight="700"
                     >
                       {edge.weight}
@@ -323,8 +330,8 @@ function renderGraph(visual: GraphVisualState): React.ReactNode {
           })}
 
           {visual.nodes.map((node) => {
-            const cx = (node.x / 100) * 540 + 30;
-            const cy = (node.y / 100) * 260 + 30;
+            const cx = (node.x / 100) * (svgW - padX * 2) + padX;
+            const cy = (node.y / 100) * (svgH - padY * 2 - 14) + padY;
             const state = visual.nodeStates[node.id] ?? "unvisited";
             const dist = visual.distances[node.id];
             const distText =
@@ -333,26 +340,28 @@ function renderGraph(visual: GraphVisualState): React.ReactNode {
             return (
               <g key={node.id} transform={`translate(${cx}, ${cy})`}>
                 <circle
-                  r={21}
+                  r={22}
                   fill={NODE_FILL[state]}
-                  stroke={state === "current" || state === "path" ? "#ffffff" : "#64748b"}
-                  strokeWidth={state === "current" || state === "path" ? 3 : 1.6}
+                  stroke={
+                    state === "current" || state === "path" ? "#ffffff" : "#94a3b8"
+                  }
+                  strokeWidth={state === "current" || state === "path" ? 3 : 1.8}
                 />
                 <text
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill="#ffffff"
                   fontWeight="700"
-                  fontSize="13"
+                  fontSize="15"
                 >
                   {node.label}
                 </text>
                 {distText !== "" ? (
                   <text
-                    y={33}
+                    y={35}
                     textAnchor="middle"
-                    fill="#94a3b8"
-                    fontSize="11"
+                    fill="#cbd5e1"
+                    fontSize="13"
                     fontWeight="600"
                   >
                     d={distText}
@@ -364,12 +373,43 @@ function renderGraph(visual: GraphVisualState): React.ReactNode {
         </svg>
       </div>
 
+      {/* Graph node color legend */}
       <div
         style={{
           display: "flex",
           flexWrap: "wrap",
           gap: 10,
-          marginTop: 10,
+          marginTop: 8,
+          fontSize: "0.78rem",
+          color: "var(--text-secondary)",
+        }}
+      >
+        <span>
+          <strong style={{ color: NODE_FILL.start }}>●</strong> Origem
+        </span>
+        <span>
+          <strong style={{ color: "#facc15" }}>●</strong> Atual
+        </span>
+        <span>
+          <strong style={{ color: NODE_FILL.frontier }}>●</strong> Na fila/pilha
+        </span>
+        <span>
+          <strong style={{ color: "#94a3b8" }}>●</strong> Visitado
+        </span>
+        <span>
+          <strong style={{ color: NODE_FILL.target }}>●</strong> Destino
+        </span>
+        <span>
+          <strong style={{ color: "#34d399" }}>●</strong> Caminho ótimo
+        </span>
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 10,
+          marginTop: 8,
           fontSize: "0.83rem",
         }}
       >
@@ -397,7 +437,30 @@ const DP_BG: Readonly<Record<DpCellState, string>> = {
   optimal: "rgba(52, 211, 153, 0.28)",
 };
 
-function renderDpTable(visual: DpTableVisualState): React.ReactNode {
+function DpTableView({
+  visual,
+}: {
+  readonly visual: DpTableVisualState;
+}): React.ReactNode {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const container = scrollRef.current;
+    if (!container) return;
+    const activeCell = container.querySelector<HTMLElement>(
+      '[data-dp-focus="true"]'
+    );
+    if (!activeCell) return;
+    const targetLeft =
+      activeCell.offsetLeft -
+      container.clientWidth / 2 +
+      activeCell.clientWidth / 2;
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: "smooth",
+    });
+  }, [visual.cells]);
+
   return (
     <div>
       <div
@@ -417,7 +480,7 @@ function renderDpTable(visual: DpTableVisualState): React.ReactNode {
           <span className="badge badge-emerald">{visual.summaryBadge}</span>
         ) : null}
       </div>
-      <div className="dp-scroll">
+      <div className="dp-scroll" ref={scrollRef}>
         <table className="dp-table" aria-label={visual.title}>
           <thead>
             <tr>
@@ -428,29 +491,37 @@ function renderDpTable(visual: DpTableVisualState): React.ReactNode {
             </tr>
           </thead>
           <tbody>
-            {visual.cells.map((row, rIdx) => (
-              <tr key={`row-${rIdx}`}>
-                <th>{visual.rowHeaders[rIdx] ?? rIdx}</th>
-                {row.map((cell, cIdx) => (
-                  <td
-                    key={`cell-${rIdx}-${cIdx}`}
-                    style={{
-                      background: DP_BG[cell.state],
-                      fontWeight:
-                        cell.state === "computing" || cell.state === "optimal"
-                          ? 700
-                          : 400,
-                      color:
-                        cell.state === "empty"
-                          ? "var(--text-muted)"
-                          : "var(--text-primary)",
-                    }}
-                  >
-                    {cell.value}
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {visual.cells.map((row, rIdx) => {
+              const headerLabel = visual.rowHeaders[rIdx] ?? String(rIdx);
+              return (
+                <tr key={`row-${rIdx}`}>
+                  <th title={headerLabel}>{headerLabel}</th>
+                  {row.map((cell, cIdx) => {
+                    const isFocus = cell.state === "computing";
+                    return (
+                      <td
+                        key={`cell-${rIdx}-${cIdx}`}
+                        data-dp-focus={isFocus ? "true" : undefined}
+                        style={{
+                          background: DP_BG[cell.state],
+                          fontWeight:
+                            cell.state === "computing" ||
+                            cell.state === "optimal"
+                              ? 700
+                              : 400,
+                          color:
+                            cell.state === "empty"
+                              ? "var(--text-muted)"
+                              : "var(--text-primary)",
+                        }}
+                      >
+                        {cell.value}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -471,7 +542,7 @@ export function VisualizerCanvas({
     case "graph":
       return renderGraph(visual);
     case "dp-table":
-      return renderDpTable(visual);
+      return <DpTableView visual={visual} />;
     default: {
       const _exhaustive: never = visual;
       return _exhaustive;
