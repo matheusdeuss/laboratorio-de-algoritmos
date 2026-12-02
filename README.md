@@ -2,6 +2,14 @@
 
 Aplicação web interativa em **Next.js 16 + TypeScript** que anima algoritmos passo a passo, destaca o pseudocódigo sincronizado, compara curvas reais de operações por tamanho de entrada e inclui **Modo Arena (Duelo Lado a Lado)** e **Tutor Inteligente** no servidor.
 
+## Como este projeto é construído
+
+Este projeto é construído de forma **agêntica e dinâmica** por meio do **OpenBot**: o Matheus define o desafio e deixa a execução com uma equipe de agentes (bots), sem interferir no dia a dia.
+
+- **Sem intervenção humana no fluxo:** o Matheus não escreve código, não revisa e não abre *pull requests*. Implementação, correção, revisão de código, revisão de segurança, QA e *merge* ficam sob responsabilidade dos bots.
+- **Ciclo dinâmico:** cada agente assume um papel (implementação, revisão, QA, entrega) e o trabalho se reorganiza conforme os achados de cada etapa, em PRs pequenos revisados antes de ir para a `main`.
+- **Histórico como registro:** commits e PRs deste repositório são autoria dos agentes e documentam esse processo.
+
 ## Algoritmos Disponíveis (12 Módulos Isolados)
 
 1. **Ordenação (`lib/algorithms/sorting/`)**
