@@ -119,11 +119,11 @@ function corNo(estado: string, p: Paleta): string {
     case "target":
       return p.lilas;
     case "frontier":
-      return p.amarelo;
-    case "current":
       return p.laranja;
+    case "current":
+      return p.amarelo;
     case "visited":
-      return p.verde;
+      return p.cinza;
     case "path":
       return p.verde;
     default:
@@ -313,7 +313,11 @@ function grafoSvg(
     const origem = posicoes.get(aresta.from);
     const destino = posicoes.get(aresta.to);
     if (!origem || !destino) return;
-    const estado = visual.edgeStates[`${aresta.from}->${aresta.to}`] ?? "default";
+    const chave = `${aresta.from}->${aresta.to}`;
+    const estado =
+      visual.edgeStates[chave] ??
+      (visual.directed ? undefined : visual.edgeStates[`${aresta.to}->${aresta.from}`]) ??
+      "default";
     const dx = destino.x - origem.x;
     const dy = destino.y - origem.y;
     const distancia = Math.max(1, Math.hypot(dx, dy));
@@ -330,12 +334,13 @@ function grafoSvg(
         visual.directed ? 'marker-end="url(#seta)"' : ""
       } />`
     );
-    if (visual.weighted) {
+    const capacidade = visual.capacities?.[chave];
+    if (visual.weighted || capacidade !== undefined) {
       partes.push(
         texto(
           (origem.x + destino.x) / 2,
           (origem.y + destino.y) / 2 - 7,
-          aresta.weight,
+          capacidade === undefined ? aresta.weight : `${visual.flows?.[chave] ?? 0}/${capacidade}`,
           { tamanho: 14, cor: p.texto }
         )
       );
@@ -345,21 +350,25 @@ function grafoSvg(
     const pos = posicoes.get(no.id);
     if (!pos) return;
     const estado = visual.nodeStates[no.id] ?? "unvisited";
-    const rotulo = visual.nodeLabels?.[no.id] ?? no.label;
+    const cor = visual.nodeColors?.[no.id];
+    const cores = [p.amarelo, p.azul, p.verde, p.rosa, p.lilas, p.laranja];
     const distancia = visual.distances[no.id];
+    const legenda =
+      visual.nodeLabels?.[no.id] ??
+      (distancia === undefined ? undefined : distancia === null ? "∞" : `d=${distancia}`);
     partes.push(
       `<circle cx="${numero(pos.x)}" cy="${numero(
         pos.y
-      )}" r="23" fill="${corNo(estado, p)}" stroke="${p.texto}" stroke-width="1.5" />`,
-      texto(pos.x, pos.y + 6, rotulo, {
+      )}" r="23" fill="${cor === undefined || cor === null ? corNo(estado, p) : cores[cor % cores.length]}" stroke="${p.texto}" stroke-width="1.5" />`,
+      texto(pos.x, pos.y + 6, no.label, {
         tamanho: 18,
         cor: p.texto,
         peso: 700,
       })
     );
-    if (distancia !== undefined && distancia !== null) {
+    if (legenda !== undefined) {
       partes.push(
-        texto(pos.x, pos.y + 41, distancia, {
+        texto(pos.x, pos.y + 41, legenda, {
           tamanho: 14,
           cor: p.fraco,
         })
@@ -399,6 +408,7 @@ function tabelaSvg(
     dependency: p.azul,
     computed: p.computado,
     optimal: p.verde,
+    covered: p.lilas,
   };
   const partes: string[] = [
     texto(largura / 2, 25, visual.title, {
@@ -479,6 +489,14 @@ export function renderVisualSvg(
       break;
     case "dp-table":
       conteudo = tabelaSvg(visual, p, largura, altura);
+      break;
+    case "duo":
+      conteudo = visual.panels
+        .map((painel, indice) => {
+          const metade = largura / 2;
+          return `<g transform="translate(${indice * metade} 0)">${texto(metade / 2, 22, painel.title, { tamanho: 17, cor: p.texto, peso: 700, mono: false })}<g transform="translate(0 30)">${grafoSvg(painel.visual, p, metade, altura - 30)}</g></g>`;
+        })
+        .join("");
       break;
     default: {
       const _exhaustive: never = visual;

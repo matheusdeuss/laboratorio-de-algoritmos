@@ -31,7 +31,7 @@ export interface TutorQuiz {
 export interface TutorResponsePayload {
   readonly answer: string;
   readonly highlights: readonly string[];
-  readonly engine: "local-pedagogical" | "cloud-llm";
+  readonly engine: "local-pedagogical";
   readonly quiz?: TutorQuiz;
   readonly generatedInput?: {
     readonly label: string;
@@ -52,6 +52,13 @@ function synthesizeInputFromPrompt(
   prompt: string
 ): { readonly label: string; readonly input: AlgorithmInput } {
   const q = prompt.toLowerCase();
+
+  /* Módulos com regras próprias de entrada: o Tutor sorteia entre os exemplos validados. */
+  if (mod.graphEditor || mod.inputKind === "maxmin" || mod.inputKind === "coins" || mod.inputKind === "activities") {
+    const hard = /pior|ciclo|sem |imposs|engan|falha/.test(q);
+    const preset = (hard ? mod.presets[mod.presets.length - 1] : mod.presets[1]) ?? mod.presets[0];
+    return { label: preset.label, input: preset.input };
+  }
 
   switch (mod.inputKind) {
     case "sorting": {
@@ -418,77 +425,4 @@ export function buildLocalTutorResponse(
       `Invariante: ${mod.invariant}`,
     ],
   };
-}
-
-export async function tryCloudLlmResponse(
-  mod: AlgorithmModule,
-  payload: TutorRequestPayload
-): Promise<TutorResponsePayload | null> {
-  const openAiKey = process.env.OPENAI_API_KEY?.trim();
-  if (!openAiKey) {
-    return null;
-  }
-
-  const codeLine =
-    mod.pseudocode[payload.stepContext.activeLine - 1] ?? "";
-  const systemPrompt =
-    "Você é o Tutor do Laboratório de Algoritmos. Responda em português brasileiro claro, direto e didático em no máximo 4 frases curtas, explicando o passo atual sem inventar dados.";
-  const userPrompt = [
-    `Algoritmo: ${mod.name} (pior caso ${mod.complexity.worst}, espaço ${mod.complexity.space})`,
-    `Invariante: ${mod.invariant}`,
-    `Passo ${payload.stepContext.stepIndex + 1}/${payload.stepContext.totalSteps}, linha ${payload.stepContext.activeLine}: ${codeLine}`,
-    `Narração do passo: ${payload.stepContext.narration}`,
-    `Variáveis: ${formatVars(payload.stepContext.variables)}`,
-    `Modo: ${payload.mode} | Pergunta do aluno: ${payload.question || "Explique este passo"}`,
-  ].join("\n");
-
-  try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${openAiKey}`,
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        temperature: 0.3,
-        max_tokens: 260,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-      }),
-      signal: AbortSignal.timeout(5000),
-    });
-
-    if (!response.ok) return null;
-    const raw: unknown = await response.json();
-    if (typeof raw !== "object" || raw === null || !("choices" in raw)) {
-      return null;
-    }
-    const choices = raw.choices;
-    if (!Array.isArray(choices) || choices.length === 0) return null;
-    const first: unknown = choices[0];
-    if (typeof first !== "object" || first === null || !("message" in first)) {
-      return null;
-    }
-    const msg = first.message;
-    if (
-      typeof msg !== "object" ||
-      msg === null ||
-      !("content" in msg) ||
-      typeof msg.content !== "string"
-    ) {
-      return null;
-    }
-
-    const fallback = buildLocalTutorResponse(mod, payload);
-    return {
-      ...fallback,
-      engine: "cloud-llm",
-      answer: msg.content.trim(),
-    };
-  } catch {
-    return null;
-  }
 }

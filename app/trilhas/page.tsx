@@ -3,7 +3,6 @@ import { TrilhasExplorer } from "../../components/TrilhasExplorer";
 import {
   DISCIPLINES,
   getCatalog,
-  getReadyEntries,
   TRACKS,
 } from "../../lib/catalog";
 
@@ -13,7 +12,7 @@ export default function TrilhasPage(): React.ReactNode {
       trilhas={TRACKS}
       entradas={getCatalog()}
       disciplinas={DISCIPLINES}
-      totalProntos={getReadyEntries().length}
+      totalProntos={getCatalog({ apenasProntos: true }).length}
     />
   );
 }

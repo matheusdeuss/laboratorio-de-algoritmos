@@ -707,7 +707,7 @@ export function Palco({
   const palette: Palette = dark ? DARK : LIGHT;
   return (
     <div
-      className="palco"
+      className={legenda ? "palco" : "palco sem-legenda"}
       style={{
         height: alt,
         background: fundo ?? "transparent",
@@ -724,11 +724,20 @@ export function Palco({
         {visual.kind === "graph" ? (
           <Graph visual={visual} palette={palette} />
         ) : null}
+        {visual.kind === "duo" ? (
+          <div className="palco-duplo">
+            {visual.panels.map((panel) => (
+              <section key={panel.title} aria-label={panel.title}>
+                <h3>{panel.title}</h3>
+                <Palco visual={panel.visual} tema={tema} alt="100%" legenda={false} />
+              </section>
+            ))}
+          </div>
+        ) : null}
         {visual.kind === "dp-table" ? (
           <DpTable visual={visual} palette={palette} dark={dark} />
         ) : null}
       </div>
-      {!legenda ? <style>{`.palco-legenda{display:none}`}</style> : null}
     </div>
   );
 }

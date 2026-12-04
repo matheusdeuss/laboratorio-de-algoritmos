@@ -34,7 +34,11 @@ export default async function TrilhaPage({
   if (!track) notFound();
 
   const aulas = getCatalog({ trilha: track.id });
-  const series = computeBenchmarkSeries(getAlgorithmsByCategory(track.id));
+  const modulos = getAlgorithmsByCategory(track.id);
+  /* MaxMin mora na trilha de Busca, mas não resolve o mesmo problema que as buscas. */
+  const series = computeBenchmarkSeries(
+    track.id === "searching" ? modulos.filter((mod) => mod.inputKind === "searching") : modulos
+  );
 
   return <TrilhaExperience track={track} aulas={aulas} series={series} />;
 }

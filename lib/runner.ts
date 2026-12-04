@@ -23,6 +23,12 @@ export function cloneAlgorithmInput(input: AlgorithmInput): AlgorithmInput {
         values: [...input.values],
         target: input.target,
       };
+    case "maxmin":
+      return { kind: "maxmin", version: input.version, values: [...input.values] };
+    case "activities":
+      return { kind: "activities", activities: input.activities.map((item) => ({ ...item })) };
+    case "coins":
+      return { kind: "coins", amount: input.amount, coins: [...input.coins] };
     case "graph":
       return {
         kind: "graph",

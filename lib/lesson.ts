@@ -2,9 +2,15 @@ import type {
   AlgorithmInput,
   AlgorithmOutcome,
   AlgorithmStep,
+  GraphEditor,
   VisualState,
 } from "./types";
 import {
+  formatEdges,
+  parseActivitiesInput,
+  parseCoinsInput,
+  parseGraphInput,
+  parseMaxMinInput,
   parseFibInput,
   parseKnapsackInput,
   parseLcsInput,
@@ -30,7 +36,10 @@ export interface PredictionQuestion {
   readonly certa: number;
 }
 
-export function getLessonFields(input: AlgorithmInput): readonly LessonField[] {
+export function getLessonFields(
+  input: AlgorithmInput,
+  editor?: GraphEditor
+): readonly LessonField[] {
   switch (input.kind) {
     case "sorting":
       return [
@@ -58,23 +67,39 @@ export function getLessonFields(input: AlgorithmInput): readonly LessonField[] {
       ];
     case "graph": {
       const opcoes = input.nodes.map((node) => node.id);
+      const origem = { id: "origem", rotulo: "Origem", valor: input.startNode, largura: 100, opcoes };
+      const destino = { id: "destino", rotulo: "Destino", valor: input.targetNode, largura: 100, opcoes };
+      if (!editor) return [origem, destino];
       return [
         {
-          id: "origem",
-          rotulo: "Origem",
-          valor: input.startNode,
-          largura: 100,
-          opcoes,
+          id: "arestas",
+          rotulo: `Ligações, como A${input.directed ? ">" : "-"}B${input.weighted ? ":4" : ""}`,
+          valor: formatEdges(input.edges, input.nodes, input.directed, input.weighted),
+          largura: 340,
         },
-        {
-          id: "destino",
-          rotulo: "Destino",
-          valor: input.targetNode,
-          largura: 100,
-          opcoes,
-        },
+        ...(editor.start ? [origem] : []),
+        ...(editor.target ? [destino] : []),
       ];
     }
+    case "maxmin":
+      return [
+        { id: "lista", rotulo: "Vetor", valor: input.values.join(", "), largura: 280 },
+        { id: "versao", rotulo: "Versão", valor: String(input.version), largura: 100, opcoes: ["1", "2", "3", "4"] },
+      ];
+    case "coins":
+      return [
+        { id: "moedas", rotulo: "Moedas", valor: input.coins.join(", "), largura: 220 },
+        { id: "valor", rotulo: "Troco, de 0 a 40", valor: String(input.amount), largura: 140 },
+      ];
+    case "activities":
+      return [
+        {
+          id: "atividades",
+          rotulo: "Atividades, nome:início-fim",
+          valor: input.activities.map((item) => `${item.name}:${item.start}-${item.end}`).join(", "),
+          largura: 420,
+        },
+      ];
     case "dp-fib":
       return [
         {
@@ -125,22 +150,30 @@ export function getLessonFields(input: AlgorithmInput): readonly LessonField[] {
 
 export function applyLessonFields(
   base: AlgorithmInput,
-  values: Readonly<Record<string, string>>
+  values: Readonly<Record<string, string>>,
+  editor?: GraphEditor
 ): ParseResult<AlgorithmInput> {
   switch (base.kind) {
+    case "maxmin":
+      return parseMaxMinInput(values.lista ?? "", values.versao ?? String(base.version));
+    case "coins":
+      return parseCoinsInput(values.moedas ?? "", values.valor ?? "");
+    case "activities":
+      return parseActivitiesInput(values.atividades ?? "");
     case "sorting":
       return parseSortingInput(values.lista ?? "");
     case "searching":
       return parseSearchingInput(values.lista ?? "", values.alvo ?? "");
-    case "graph":
-      return {
-        ok: true,
-        value: {
-          ...base,
-          startNode: values.origem ?? base.startNode,
-          targetNode: values.destino ?? base.targetNode,
-        },
+    case "graph": {
+      const chosen = {
+        ...base,
+        startNode: values.origem ?? base.startNode,
+        targetNode: values.destino ?? base.targetNode,
       };
+      return editor && values.arestas !== undefined
+        ? parseGraphInput(chosen, values.arestas, editor)
+        : { ok: true, value: chosen };
+    }
     case "dp-fib":
       return parseFibInput(values.n ?? "");
     case "dp-knapsack":
@@ -156,6 +189,32 @@ export function applyLessonFields(
 
 export function summarizeOutcome(outcome: AlgorithmOutcome): string {
   switch (outcome.kind) {
+    case "maxmin-result":
+      return outcome.max === null ? "Resultado: vetor vazio." : `Resultado: máximo ${outcome.max}, mínimo ${outcome.min}.`;
+    case "selection-result":
+      return `Resultado: ${outcome.selected.join(", ") || "nenhuma atividade"}.`;
+    case "fraction-result":
+      return `Resultado: valor ${outcome.totalValue.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}, peso ${outcome.totalWeight}.`;
+    case "coins-result":
+      return outcome.possible ? `Resultado: ${outcome.used.length} moeda(s) para ${outcome.amount}.` : "Resultado: o troco não foi fechado.";
+    case "tree-result":
+      return `Resultado: ${outcome.spanning ? "árvore" : "floresta"} de custo ${outcome.totalCost}.`;
+    case "distances-result":
+      return outcome.negativeCycle
+        ? "Resultado: há um ciclo negativo."
+        : outcome.path.length
+          ? `Resultado: ${outcome.path.join(" → ")}, custo ${outcome.distances[outcome.target]}.`
+          : "Resultado: não há caminho até o destino.";
+    case "all-pairs-result":
+      return outcome.negativeCycle ? "Resultado: há um ciclo negativo." : `Resultado: distâncias entre ${outcome.ids.length} vértices.`;
+    case "topological-result":
+      return outcome.hasCycle ? "Resultado: há um ciclo, então não existe ordem." : `Resultado: Kahn ${outcome.kahn.join(", ")}; DFS ${outcome.dfs.join(", ")}.`;
+    case "coloring-result":
+      return `Resultado: ${outcome.count} cor(es).`;
+    case "flow-result":
+      return `Resultado: fluxo máximo ${outcome.value}.`;
+    case "matching-result":
+      return `Resultado: ${outcome.pairs.map(([a, b]) => `${a} com ${b}`).join(", ") || "nenhum par"}.`;
     case "sorted":
       return `Resultado: ${outcome.values.join(", ")}.`;
     case "search-result":

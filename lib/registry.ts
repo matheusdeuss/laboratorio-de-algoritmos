@@ -3,6 +3,11 @@ import { sortingAlgorithms } from "./algorithms/sorting";
 import { searchingAlgorithms } from "./algorithms/searching";
 import { graphAlgorithms } from "./algorithms/graphs";
 import { dpAlgorithms } from "./algorithms/dp";
+import { fpaaExtraAlgorithms } from "./algorithms/fpaa";
+import { greedyAlgorithms } from "./algorithms/gulosos";
+import { treeAlgorithms } from "./algorithms/arvores";
+import { orderAlgorithms } from "./algorithms/ordem";
+import { flowAlgorithms } from "./algorithms/fluxo";
 
 export interface RegisteredCatalog {
   readonly modules: readonly AlgorithmModule[];
@@ -37,6 +42,11 @@ export function getCatalog(): RegisteredCatalog {
     searchingAlgorithms,
     graphAlgorithms,
     dpAlgorithms,
+    fpaaExtraAlgorithms,
+    greedyAlgorithms,
+    treeAlgorithms,
+    orderAlgorithms,
+    flowAlgorithms,
   ];
 
   const valid: AlgorithmModule[] = [];

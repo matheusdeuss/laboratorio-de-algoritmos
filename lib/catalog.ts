@@ -208,7 +208,7 @@ interface PlannedTuple extends ReadonlyArray<unknown> {
   readonly 5: readonly Discipline[];
 }
 
-const PLANNED_TUPLES: readonly PlannedTuple[] = [
+const EXTRA_TUPLES: readonly PlannedTuple[] = [
   ["maxmin", "MaxMin", ["searching"], "Acha o maior e o menor do vetor e compara quatro jeitos de fazer isso.", "O(n)", FPAA_ONLY],
   ["troco-minimo", "Troco mínimo", ["dp"], "Usa uma tabela para dar o troco com o menor número de moedas.", "O(m · V)", FPAA_ONLY],
   ["selecao-atividades", "Seleção de Atividades", ["gulosos"], "Escolhe o maior número de atividades que não se sobrepõem.", "O(n log n)", FPAA_ONLY],
@@ -231,17 +231,23 @@ const PLANNED_TUPLES: readonly PlannedTuple[] = [
   ["representacao", "Matriz e lista de adjacência", ["estrutura"], "Guarda o mesmo grafo de dois jeitos e compara memória e tempo.", "", GRAFOS_ONLY],
 ];
 
-export const PLANNED_MODULES: readonly CatalogEntry[] = PLANNED_TUPLES.map(
-  (x) => ({
-    slug: x[0],
-    nome: x[1],
-    trilhas: x[2],
-    texto: x[3],
-    custo: x[4],
-    disciplinas: x[5],
-    status: "em-construcao",
-  })
-);
+const EXTRA_SLUGS: ReadonlySet<string> = new Set(EXTRA_TUPLES.map((x) => x[0]));
+
+/** Módulos além dos 12 do design. Viram "pronto" quando entram no registro. */
+function getExtraEntries(): readonly CatalogEntry[] {
+  return EXTRA_TUPLES.map((x) => {
+    const mod = getAlgorithmBySlug(x[0]);
+    return {
+      slug: x[0],
+      nome: x[1],
+      trilhas: x[2],
+      texto: x[3],
+      custo: mod?.complexity.worst ?? x[4],
+      disciplinas: x[5],
+      status: mod ? ("pronto" as const) : ("em-construcao" as const),
+    };
+  });
+}
 
 export const LESSON_IDEAS: Readonly<Record<string, LessonIdea>> = {
   "bubble-sort": {
@@ -378,18 +384,20 @@ export const LESSON_IDEAS: Readonly<Record<string, LessonIdea>> = {
   },
 };
 
-export function getReadyEntries(): readonly CatalogEntry[] {
-  return getAllAlgorithms().map((mod) => ({
-    slug: mod.slug,
-    nome: SHORT_NAMES[mod.slug] ?? mod.name,
-    trilhas: [mod.category],
-    texto: READY_TEXTS[mod.slug] ?? mod.summary,
-    custo: mod.complexity.worst,
-    disciplinas: DUAL_DISCIPLINE_SLUGS.has(mod.slug)
-      ? GRAFO_DISCIPLINES
-      : FPAA_ONLY,
-    status: "pronto",
-  }));
+function getDesignEntries(): readonly CatalogEntry[] {
+  return getAllAlgorithms()
+    .filter((mod) => !EXTRA_SLUGS.has(mod.slug))
+    .map((mod) => ({
+      slug: mod.slug,
+      nome: SHORT_NAMES[mod.slug] ?? mod.name,
+      trilhas: [mod.category],
+      texto: READY_TEXTS[mod.slug] ?? mod.summary,
+      custo: mod.complexity.worst,
+      disciplinas: DUAL_DISCIPLINE_SLUGS.has(mod.slug)
+        ? GRAFO_DISCIPLINES
+        : FPAA_ONLY,
+      status: "pronto" as const,
+    }));
 }
 
 export function getCatalog(
@@ -399,10 +407,9 @@ export function getCatalog(
     readonly apenasProntos?: boolean;
   } = {}
 ): readonly CatalogEntry[] {
-  const ready = getReadyEntries();
-  const all = options.apenasProntos ? ready : [...ready, ...PLANNED_MODULES];
-  return all.filter(
+  return [...getDesignEntries(), ...getExtraEntries()].filter(
     (entry) =>
+      (!options.apenasProntos || entry.status === "pronto") &&
       (!options.trilha || entry.trilhas.includes(options.trilha)) &&
       (!options.disciplina || entry.disciplinas.includes(options.disciplina))
   );

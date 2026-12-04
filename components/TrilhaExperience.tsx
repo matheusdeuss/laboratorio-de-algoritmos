@@ -24,7 +24,8 @@ export function TrilhaExperience({
 }): React.ReactNode {
   const [progresso, setProgresso] = useState<ProgressData | null>(null);
   const [indice, setIndice] = useState(3);
-  const dp = track.id === "dp";
+  /* Nestas trilhas cada algoritmo resolve um problema diferente: o gráfico mostra um por vez. */
+  const dp = track.id !== "sorting" && track.id !== "searching" && track.id !== "graphs";
   const sizes = series[0]?.points.map((point) => point.size) ?? [];
   const maxIndice = Math.max(0, (dp ? series.length : sizes.length) - 1);
   const k = Math.min(indice, maxIndice);

@@ -22,7 +22,7 @@ import {
 import { readProgress, writeLessonProgress } from "../lib/progress";
 import { getAlgorithmBySlug } from "../lib/registry";
 import { computeBenchmarkSeries, runAlgorithmSafely } from "../lib/runner";
-import type { AlgorithmInput } from "../lib/types";
+import type { AlgorithmInput, GraphEditor } from "../lib/types";
 import { AlgorithmErrorBoundary } from "./AlgorithmErrorBoundary";
 import { Capa } from "./Capa";
 import { Palco } from "./Palco";
@@ -42,9 +42,9 @@ function limparTutor(texto: string): string {
     .replace("no gráfico logo abaixo", "na etapa Custo");
 }
 
-function camposDe(input: AlgorithmInput): Record<string, string> {
+function camposDe(input: AlgorithmInput, editor?: GraphEditor): Record<string, string> {
   return Object.fromEntries(
-    getLessonFields(input).map((campo) => [campo.id, campo.valor])
+    getLessonFields(input, editor).map((campo) => [campo.id, campo.valor])
   );
 }
 
@@ -58,10 +58,10 @@ export function AulaExperience({
   const [entrada, setEntrada] = useState<AlgorithmInput | null>(entradaInicial);
   const [presetId, setPresetId] = useState("0");
   const [valores, setValores] = useState<Record<string, string>>(
-    entradaInicial ? camposDe(entradaInicial) : {}
+    entradaInicial ? camposDe(entradaInicial, mod?.graphEditor) : {}
   );
-  const [etapa, setEtapa] = useState(2);
-  const [passo, setPasso] = useState(5);
+  const [etapa, setEtapa] = useState(1);
+  const [passo, setPasso] = useState(0);
   const [tocando, setTocando] = useState(false);
   const [velocidade, setVelocidade] = useState("800");
   const [aba, setAba] = useState<"codigo" | "tutor">("codigo");
@@ -137,7 +137,7 @@ export function AulaExperience({
   }
 
   function sincronizar(input: AlgorithmInput): void {
-    setValores(camposDe(input));
+    setValores(camposDe(input, mod?.graphEditor));
   }
 
   function carregar(
@@ -177,7 +177,7 @@ export function AulaExperience({
   function aplicar(event: React.FormEvent): void {
     event.preventDefault();
     if (!entrada) return;
-    const resultado = applyLessonFields(entrada, valores);
+    const resultado = applyLessonFields(entrada, valores, mod?.graphEditor);
     if (!resultado.ok) {
       setErro(resultado.error);
       return;
@@ -409,7 +409,7 @@ export function AulaExperience({
                     </select>
                   </label>
                   {entrada
-                    ? getLessonFields(entrada).map((campo) => (
+                    ? getLessonFields(entrada, mod.graphEditor).map((campo) => (
                         <label
                           key={campo.id}
                           className="campo-label"

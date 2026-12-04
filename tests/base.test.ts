@@ -11,9 +11,7 @@ import {
   MAX_ARRAY_ITEMS,
 } from "../lib/inputParser";
 import { MAX_TRACE_STEPS, runAlgorithmSafely } from "../lib/runner";
-import { SlidingWindowRateLimiter } from "../lib/rateLimit";
 import { buildLocalTutorResponse } from "../lib/aiTutorEngine";
-import { POST, aiTutorLimiter } from "../app/api/ai-tutor/route";
 import type { AlgorithmModule } from "../lib/types";
 
 const dummyModule: AlgorithmModule = {
@@ -211,20 +209,7 @@ test("runAlgorithmSafely protege imutabilidade, limita linha ativa, trunca exces
   assert.equal(isolated.ok, false);
 });
 
-test("SlidingWindowRateLimiter e rota /api/ai-tutor validam entrada e aplicam rate limit", async () => {
-  const limiter = new SlidingWindowRateLimiter({
-    windowMs: 10_000,
-    maxRequests: 2,
-    maxTrackedKeys: 5,
-  });
-
-  assert.equal(limiter.check("ip-1", 1000).allowed, true);
-  assert.equal(limiter.check("ip-1", 2000).allowed, true);
-  const blocked = limiter.check("ip-1", 3000);
-  assert.equal(blocked.allowed, false);
-  assert.ok(blocked.retryAfterSeconds >= 1);
-  assert.equal(limiter.check("ip-1", 12_500).allowed, true);
-
+test("Tutor local gera entrada e recusa pergunta livre sem rede", () => {
   const localTutor = buildLocalTutorResponse(dummyModule, {
     slug: "dummy-sort",
     mode: "generate-input",
@@ -260,107 +245,4 @@ test("SlidingWindowRateLimiter e rota /api/ai-tutor validam entrada e aplicam ra
   });
   assert.match(unsupportedQuestion.answer, /não responde perguntas livres/);
   assert.doesNotMatch(unsupportedQuestion.answer, /Respondendo diretamente/);
-
-  aiTutorLimiter.reset();
-
-  const badJsonReq = new Request("http://localhost:3000/api/ai-tutor", {
-    method: "POST",
-    headers: { "x-forwarded-for": "10.0.0.1" },
-    body: "{nao-eh-json",
-  });
-  const badJsonRes = await POST(badJsonReq);
-  assert.equal(badJsonRes.status, 400);
-
-  const unknownAlgoReq = new Request("http://localhost:3000/api/ai-tutor", {
-    method: "POST",
-    headers: { "x-forwarded-for": "10.0.0.2", "content-type": "application/json" },
-    body: JSON.stringify({
-      slug: "nao-existe",
-      mode: "explain",
-      question: "Oi",
-      stepContext: {
-        stepIndex: 0,
-        totalSteps: 1,
-        activeLine: 1,
-        narration: "Inicio",
-        comparisons: 0,
-        writes: 0,
-        totalOperations: 0,
-        variables: {},
-      },
-    }),
-  });
-  const unknownAlgoRes = await POST(unknownAlgoReq);
-  assert.equal(unknownAlgoRes.status, 404);
-
-  // Security regression: x-real-ip beats forged x-forwarded-for
-  aiTutorLimiter.reset();
-  for (let i = 0; i < 15; i += 1) {
-    const r = await POST(
-      new Request("http://localhost:3000/api/ai-tutor", {
-        method: "POST",
-        headers: {
-          "x-real-ip": "198.51.100.7",
-          "x-forwarded-for": `203.0.113.${i}`,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          slug: "nao-existe",
-          mode: "explain",
-          question: "Teste",
-          stepContext: {
-            stepIndex: 0,
-            totalSteps: 1,
-            activeLine: 1,
-            narration: "Inicio",
-            comparisons: 0,
-            writes: 0,
-            totalOperations: 0,
-            variables: {},
-          },
-        }),
-      })
-    );
-    assert.equal(r.status, 404);
-  }
-  const spoofAttempt = await POST(
-    new Request("http://localhost:3000/api/ai-tutor", {
-      method: "POST",
-      headers: {
-        "x-real-ip": "198.51.100.7",
-        "x-forwarded-for": "203.0.113.250",
-        "content-type": "application/json",
-      },
-      body: "{}",
-    })
-  );
-  assert.equal(spoofAttempt.status, 429);
-
-  // Security regression: blocked keys cannot be evicted by flooding maxTrackedKeys
-  const strictLimiter = new SlidingWindowRateLimiter({
-    windowMs: 60_000,
-    maxRequests: 2,
-    maxTrackedKeys: 3,
-  });
-  assert.equal(strictLimiter.check("attacker", 1000).allowed, true);
-  assert.equal(strictLimiter.check("attacker", 1100).allowed, true);
-  assert.equal(strictLimiter.check("attacker", 1200).allowed, false);
-  strictLimiter.check("other-1", 1300);
-  strictLimiter.check("other-2", 1400);
-  strictLimiter.check("other-3", 1500);
-  assert.equal(strictLimiter.check("attacker", 1600).allowed, false);
-
-  // Security regression: multibyte UTF-8 body > 8192 bytes returns 413 even when UTF-16 length < 8192
-  const multibyteBody = JSON.stringify({
-    slug: "nao-existe",
-    question: "🚀".repeat(2500),
-  });
-  const bigRes = await POST(
-    new Request("http://localhost:3000/api/ai-tutor", {
-      method: "POST",
-      headers: { "x-real-ip": "198.51.100.99", "content-type": "application/json" },
-      body: multibyteBody,
-    })
-  );
-  assert.equal(bigRes.status, 413);
 });

@@ -4,10 +4,10 @@ import { Capa } from "../components/Capa";
 import { ContinuarCard } from "../components/ContinuarCard";
 import { HeroSlide } from "../components/HeroSlide";
 import {
+  getCatalog,
   getCatalogEntry,
   getLessonHref,
   getLessonName,
-  getReadyEntries,
   getTrackHref,
   TRACKS,
 } from "../lib/catalog";
@@ -41,7 +41,15 @@ const DISCIPLINAS = [
   {
     nome: "Projeto e Análise de Algoritmos",
     texto: "Escolhas gulosas, tabelas e comparação de custo.",
-    slugs: ["maxmin", "selecao-atividades", "knapsack-01"],
+    slugs: [
+      "maxmin",
+      "selecao-atividades",
+      "mochila-fracionaria",
+      "troco-guloso",
+      "kruskal",
+      "troco-minimo",
+      "knapsack-01",
+    ],
     extras: [{ nome: "Análise de custo", href: "/analise" }],
   },
   {
@@ -72,12 +80,19 @@ export default function HomePage(): React.ReactNode {
   const resumo = execucao?.ok
     ? summarizeOutcome(execucao.trace.outcome)
     : "";
-  const prontos = getReadyEntries();
+  const prontos = getCatalog({ apenasProntos: true });
+  const emConstrucao = getCatalog().length - prontos.length;
+  const duelo = ["bubble-sort", "merge-sort"].flatMap((slug) => {
+    const mod = getAlgorithmBySlug(slug);
+    if (!mod || !entrada) return [];
+    const corrida = runAlgorithmSafely(mod, entrada);
+    return corrida.ok ? [{ nome: mod.name, operacoes: corrida.trace.totalOperations }] : [];
+  });
+  const teto = Math.max(1, ...duelo.map((item) => item.operacoes));
   const trilhasProntas = new Set(prontos.flatMap((entry) => entry.trilhas));
   const nomes = Object.fromEntries(
-    getReadyEntries().map((entry) => [entry.slug, entry.nome])
+    prontos.map((entry) => [entry.slug, entry.nome])
   );
-  const planejados = getCatalogEntry("maxmin");
 
   return (
     <>
@@ -188,20 +203,17 @@ export default function HomePage(): React.ReactNode {
               Na Arena você escolhe dois algoritmos e vê quem termina com menos
               operações.
             </p>
-            <div className="arena-exemplo">
-              <span>
-                <strong>Bubble Sort</strong>
-                <span>64 operações</span>
-              </span>
-              <span className="arena-barra" />
-            </div>
-            <div className="arena-exemplo">
-              <span>
-                <strong>Merge Sort</strong>
-                <span>40 operações</span>
-              </span>
-              <span className="arena-barra" style={{ width: "62.5%" }} />
-            </div>
+            {duelo.map((item) => (
+              <div key={item.nome}>
+                <div className="arena-exemplo">
+                  <span>
+                    <strong>{item.nome}</strong>
+                    <span>{item.operacoes} operações</span>
+                  </span>
+                  <span className="arena-barra" style={{ width: `${(item.operacoes / teto) * 100}%` }} />
+                </div>
+              </div>
+            ))}
             <Link href="/arena" className="botao-amarelo">
               Abrir a Arena
             </Link>
@@ -223,7 +235,7 @@ export default function HomePage(): React.ReactNode {
         <span>
           Laboratório de Algoritmos: {prontos.length} aulas prontas em{" "}
           {trilhasProntas.size} trilhas
-          {planejados ? ", com novas aulas em construção" : ""}.
+          {emConstrucao > 0 ? `, com mais ${emConstrucao} em construção` : ""}.
         </span>
         <a href="https://github.com/matheusdeuss/laboratorio-de-algoritmos">
           Código no GitHub
