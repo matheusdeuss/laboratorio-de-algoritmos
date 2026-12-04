@@ -153,6 +153,9 @@ export function applyLessonFields(
   values: Readonly<Record<string, string>>,
   editor?: GraphEditor
 ): ParseResult<AlgorithmInput> {
+  if (values.lista !== undefined && values.lista.trim() === "") {
+    return { ok: false, error: "O vetor está vazio. Digite pelo menos um número." };
+  }
   switch (base.kind) {
     case "maxmin":
       return parseMaxMinInput(values.lista ?? "", values.versao ?? String(base.version));

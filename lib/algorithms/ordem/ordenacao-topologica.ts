@@ -1,7 +1,7 @@
 import type { AlgorithmModule, GraphEdgeState, GraphNodeState, GraphVisualState } from "../../types";
 import { adjacency, benchmarkGraph, createTracer, edgeKey, expectInput, graphVisual, presetGraph } from "../shared";
 
-const COURSES = { A: [12, 24], B: [12, 76], C: [40, 24], D: [40, 76], E: [68, 50], F: [90, 50] } as const;
+const COURSES = { A: [10, 24], B: [10, 76], C: [39, 24], D: [39, 76], E: [64, 50], F: [92, 50] } as const;
 const DIRECTED = { directed: true };
 
 export const ordenacaoTopologicaModule: AlgorithmModule = {

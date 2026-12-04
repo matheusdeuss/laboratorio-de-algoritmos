@@ -1,6 +1,6 @@
  "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { summarizeOutcome } from "../lib/lesson";
 import { limitarPasso, type SlideFormat, type SlideTheme } from "../lib/slide";
 import type { AlgorithmOutcome, AlgorithmStep } from "../lib/types";
@@ -18,6 +18,8 @@ export interface SlidePlayerProps {
   readonly narracao?: boolean;
   readonly controles?: boolean;
   readonly perguntar?: boolean;
+  /** Em tela cheia o passador precisa funcionar sem clicar antes no slide. */
+  readonly focar?: boolean;
 }
 
 export function SlidePlayer({
@@ -32,7 +34,12 @@ export function SlidePlayer({
   narracao = true,
   controles = true,
   perguntar = false,
+  focar = false,
 }: SlidePlayerProps): React.ReactNode {
+  const moldura = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (focar) moldura.current?.focus();
+  }, [focar]);
   const ultimo = Math.max(0, steps.length - 1);
   const [indice, setIndice] = useState(() =>
     limitarPasso(inicio, steps.length)
@@ -171,6 +178,7 @@ export function SlidePlayer({
 
   return (
     <section
+      ref={moldura}
       className={`slide-player ${meio ? "slide-metade" : "slide-inteiro"} ${
         escuro ? "slide-escuro" : "slide-claro"
       }`}

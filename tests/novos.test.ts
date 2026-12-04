@@ -1,3 +1,4 @@
+import { LESSON_IDEAS } from "../lib/catalog";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { classesDeCrescimento, executarLaco, LOOP_EXAMPLES, resolverRecorrencia } from "../lib/analise";
@@ -303,4 +304,19 @@ test("Análise: laços contados batem com a fórmula e recorrências conhecidas"
   assert.equal(resolverRecorrencia({ tipo: "diminuir", a: 2, c: 0 })?.resposta, "Θ(2ⁿ)");
   assert.equal(resolverRecorrencia({ tipo: "dividir", a: 0, b: 2, c: 1, k: 0 }), null);
   assert.equal(classesDeCrescimento(10)[3]?.operacoes, 1024);
+});
+
+test("aula recusa vetor vazio com mensagem", () => {
+  for (const slug of ["bubble-sort", "linear-search", "maxmin"]) {
+    const mod = getAlgorithmBySlug(slug)!;
+    const result = applyLessonFields(mod.presets[0]!.input, { lista: "  ", alvo: "1" });
+    assert.equal(result.ok, false);
+  }
+});
+
+test("toda aula pronta tem a etapa Ideia escrita", () => {
+  const semIdeia = getAllAlgorithms()
+    .filter((mod) => mod.status === "pronto" && !LESSON_IDEAS[mod.slug])
+    .map((mod) => mod.slug);
+  assert.deepEqual(semIdeia, []);
 });

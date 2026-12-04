@@ -7,6 +7,7 @@ import {
   type ArenaProblem,
 } from "../lib/arena";
 import { getLessonName } from "../lib/catalog";
+import { summarizeOutcome } from "../lib/lesson";
 import { runAlgorithmSafely, type SafeRunResult } from "../lib/runner";
 import { AlgorithmErrorBoundary } from "./AlgorithmErrorBoundary";
 import { Palco } from "./Palco";
@@ -47,7 +48,7 @@ function Lado({
         </span>
       </div>
       <AlgorithmErrorBoundary moduleName={nomeDoModulo(slug)}>
-        <Palco visual={atual.visual} tema="escuro" legenda={false} />
+        <Palco visual={atual.visual} tema="escuro" alt="clamp(220px, 36vh, 420px)" legenda={false} />
       </AlgorithmErrorBoundary>
       <p className="arena-narracao" aria-live="polite">
         {atual.narration}
@@ -114,6 +115,8 @@ export function ArenaExperience(): React.ReactNode {
   const totalA = resultadoA?.ok ? resultadoA.trace.totalOperations : 0;
   const totalB = resultadoB?.ok ? resultadoB.trace.totalOperations : 0;
   const teto = Math.max(1, totalA, totalB);
+  const respostaA = resultadoA?.ok ? summarizeOutcome(resultadoA.trace.outcome).replace(/^Resultado: /, "") : "";
+  const respostaB = resultadoB?.ok ? summarizeOutcome(resultadoB.trace.outcome).replace(/^Resultado: /, "") : "";
   const erro =
     resultadoA && !resultadoA.ok
       ? `${nomeDoModulo(modA?.slug ?? "")} não aceita esta entrada. ${resultadoA.error}`
@@ -355,6 +358,12 @@ export function ArenaExperience(): React.ReactNode {
                     ? "Nesta entrada os dois fazem o mesmo trabalho. Troque a entrada e compare de novo."
                     : `${nomeDoModulo(perdedor.slug)} precisou de ${totalPerdedor}. Troque a entrada e veja se o resultado se mantém.`}
               </p>
+              {acabou && respostaA !== respostaB ? (
+                <p>
+                  <strong>As respostas não são iguais.</strong> {nomeDoModulo(modA.slug)}: {respostaA}{" "}
+                  {nomeDoModulo(modB.slug)}: {respostaB} Menos operações não garante a melhor resposta.
+                </p>
+              ) : null}
             </section>
           </div>
         </div>

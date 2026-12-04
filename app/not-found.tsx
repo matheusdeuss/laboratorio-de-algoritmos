@@ -3,14 +3,15 @@ import Link from "next/link";
 
 export default function NotFound(): React.ReactNode {
   return (
-    <div className="card" style={{ marginTop: 32, textAlign: "center" }}>
-      <h1 style={{ marginTop: 0 }}>Página ou algoritmo não encontrado</h1>
-      <p style={{ color: "var(--text-secondary)" }}>
-        Verifique o endereço ou escolha um dos algoritmos disponíveis no catálogo principal.
-      </p>
-      <Link href="/" className="primary-btn">
-        Voltar ao Laboratório
-      </Link>
-    </div>
+    <main className="nao-encontrada">
+      <h1>Página ou algoritmo não encontrado</h1>
+      <p>Confira o endereço ou escolha um algoritmo nas trilhas.</p>
+      <div>
+        <Link href="/trilhas" className="botao-primario">
+          Ver as trilhas
+        </Link>
+        <Link href="/">Voltar ao início</Link>
+      </div>
+    </main>
   );
 }

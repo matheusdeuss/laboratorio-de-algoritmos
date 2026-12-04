@@ -499,7 +499,7 @@ function Graph({
           const label =
             cap !== undefined
               ? `${visual.flows?.[key] ?? 0}/${cap}`
-              : visual.weighted || edge.weight !== undefined
+              : visual.weighted
                 ? String(edge.weight)
                 : "";
           if (label === "") return null;

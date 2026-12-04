@@ -81,6 +81,7 @@ export default async function EmbedPage({
         steps={execucao.trace.steps}
         outcome={execucao.trace.outcome}
         inicio={inicio}
+        focar
         {...opcoes}
       />
     </main>

@@ -382,6 +382,171 @@ export const LESSON_IDEAS: Readonly<Record<string, LessonIdea>> = {
       ["Prefixo", "Um pedaço do começo da palavra."],
     ],
   },
+  "maxmin": {
+    titulo: "Ache o mais alto e o mais baixo de uma vez",
+    paragrafos: [
+      "Você quer saber quem é a pessoa mais alta e a mais baixa de uma turma. O jeito direto é comparar cada uma com as duas marcas atuais.",
+      "Dá para economizar: compare as pessoas em pares. Só a mais alta do par disputa o máximo e só a mais baixa disputa o mínimo.",
+    ],
+    termos: [
+      ["Comparação entre elementos", "A operação contada aqui: olhar dois valores e decidir qual é maior."],
+      ["Dividir e conquistar", "Resolver cada metade e juntar os dois máximos e os dois mínimos."],
+    ],
+  },
+  "selecao-atividades": {
+    titulo: "Uma sala, muitos pedidos",
+    paragrafos: [
+      "Várias turmas pedem a mesma sala em horários que se cruzam. Você quer aceitar o maior número de pedidos.",
+      "A cada escolha, fique com o pedido que libera a sala mais cedo. Sobra mais tempo para os próximos.",
+    ],
+    termos: [
+      ["Escolha gulosa", "Decidir pelo que parece melhor agora, sem voltar atrás."],
+      ["Compatível", "Duas atividades que não ocupam o mesmo horário."],
+    ],
+  },
+  "mochila-fracionaria": {
+    titulo: "Leve primeiro o que vale mais por quilo",
+    paragrafos: [
+      "Você tem sacos de ouro, prata e cobre em pó e uma mochila que não aguenta tudo. Como é pó, dá para levar só parte de um saco.",
+      "Encha com o material mais valioso por quilo. Quando o próximo não couber inteiro, complete a mochila com um pedaço dele.",
+    ],
+    termos: [
+      ["Valor por quilo", "O valor do item dividido pelo peso."],
+      ["Fração", "A parte do item que vai para a mochila, de 0% a 100%."],
+    ],
+  },
+  "troco-guloso": {
+    titulo: "O troco do caixa",
+    paragrafos: [
+      "Para devolver um valor, o caixa costuma pegar a maior moeda que ainda cabe e repetir com o que falta.",
+      "Funciona bem com muitos conjuntos de moedas, mas não com todos. Com moedas de 1, 3 e 4, o valor 6 mostra a falha.",
+    ],
+    termos: [
+      ["Guloso", "Estratégia que escolhe o maior passo possível agora."],
+      ["Contraexemplo", "Uma entrada que mostra que a estratégia nem sempre acerta."],
+    ],
+  },
+  "troco-minimo": {
+    titulo: "Anote a melhor resposta de cada valor",
+    paragrafos: [
+      "Antes de descobrir o troco de 6, descubra o de 1, o de 2 e assim por diante, anotando cada resposta.",
+      "Para um valor novo, experimente cada moeda como a última e reaproveite a anotação do que falta.",
+    ],
+    termos: [
+      ["Tabela", "As respostas já calculadas, uma para cada valor."],
+      ["Subproblema", "A mesma pergunta para um valor menor."],
+    ],
+  },
+  "kruskal": {
+    titulo: "Compre os cabos do mais barato ao mais caro",
+    paragrafos: [
+      "Você precisa ligar vários prédios com cabos, gastando o mínimo. Olhe as ligações em ordem de preço.",
+      "Compre cada cabo que junta prédios ainda separados. Se eles já se comunicam por outro caminho, pule.",
+    ],
+    termos: [
+      ["Árvore geradora mínima", "Ligações que unem todos os vértices, sem ciclo, com o menor custo total."],
+      ["Ciclo", "Um caminho que sai de um vértice e volta a ele."],
+    ],
+  },
+  "prim": {
+    titulo: "Faça a rede crescer a partir de um prédio",
+    paragrafos: [
+      "Comece em um prédio. Entre todos os cabos que saem da rede pronta para um prédio de fora, instale o mais barato.",
+      "Repita até não sobrar prédio de fora que a rede alcance.",
+    ],
+    termos: [
+      ["Árvore geradora mínima", "Ligações que unem todos os vértices, sem ciclo, com o menor custo total."],
+      ["Custo de entrada", "O preço da melhor ligação conhecida entre um vértice de fora e a árvore."],
+    ],
+  },
+  "bellman-ford": {
+    titulo: "Corrija as estimativas em rodadas",
+    paragrafos: [
+      "Cada cidade anota o menor custo que conhece desde a origem. Em cada rodada, todas as estradas são testadas para ver se alguma anotação melhora.",
+      "Alguns trechos podem ter custo negativo, como um desconto. Se as anotações nunca param de baixar, há um ciclo negativo.",
+    ],
+    termos: [
+      ["Relaxar", "Trocar a distância de um vértice quando uma aresta oferece um caminho menor."],
+      ["Ciclo negativo", "Uma volta cuja soma dos pesos é menor que zero."],
+    ],
+  },
+  "floyd-warshall": {
+    titulo: "Passar por ali encurta o caminho?",
+    paragrafos: [
+      "Monte uma tabela com a distância direta entre cada par de cidades. Depois escolha uma cidade como parada.",
+      "Para cada par, pergunte se ir por essa parada fica mais curto. Repita com cada cidade.",
+    ],
+    termos: [
+      ["Matriz de distâncias", "Tabela em que a linha é a origem e a coluna é o destino."],
+      ["Vértice intermediário", "A parada que o caminho pode usar naquela rodada."],
+    ],
+  },
+  "ordenacao-topologica": {
+    titulo: "Meia antes do sapato",
+    paragrafos: [
+      "Algumas tarefas só podem começar depois de outras. Você quer uma fila em que nada aparece antes do que precisa.",
+      "Um jeito é pegar sempre quem não espera ninguém. Outro é seguir as dependências até o fim e montar a fila de trás para a frente.",
+    ],
+    termos: [
+      ["Dependência", "Uma seta de A para B: A precisa vir antes de B."],
+      ["Grafo acíclico", "Grafo com setas em que nenhum caminho volta ao ponto de partida."],
+    ],
+  },
+  "coloracao-gulosa": {
+    titulo: "Provas que não podem cair no mesmo horário",
+    paragrafos: [
+      "Cada matéria é um ponto. Duas matérias com alunos em comum são ligadas e precisam de horários diferentes.",
+      "Vá matéria por matéria e dê o primeiro horário que nenhuma vizinha esteja usando.",
+    ],
+    termos: [
+      ["Coloração", "Dar uma cor a cada vértice sem repetir cor entre vizinhos."],
+      ["Número cromático", "A menor quantidade de cores que resolve o grafo."],
+    ],
+  },
+  "welsh-powell": {
+    titulo: "Resolva primeiro quem tem mais conflitos",
+    paragrafos: [
+      "Ao montar horários, a matéria com mais conflitos é a mais difícil de encaixar. Cuide dela antes.",
+      "Ordene os vértices pelo número de vizinhos. Pegue uma cor e dê a todos da lista que puderem recebê-la, depois passe à próxima cor.",
+    ],
+    termos: [
+      ["Grau", "A quantidade de vizinhos de um vértice."],
+      ["Conjunto independente", "Vértices sem nenhuma ligação entre si."],
+    ],
+  },
+  "ford-fulkerson": {
+    titulo: "Quanta água passa pelos canos?",
+    paragrafos: [
+      "Cada cano aguenta uma quantidade. Ache um caminho da fonte ao destino que ainda tenha folga e envie o máximo que ele permite.",
+      "Se uma escolha anterior atrapalhar, um caminho novo pode devolver parte da água e mandar por outro lado.",
+    ],
+    termos: [
+      ["Capacidade", "O máximo que uma ligação suporta."],
+      ["Caminho aumentante", "Caminho da origem ao destino por onde ainda dá para aumentar o fluxo."],
+    ],
+  },
+  "edmonds-karp": {
+    titulo: "Prefira o caminho com menos canos",
+    paragrafos: [
+      "A ideia é a mesma do fluxo em canos: achar um caminho com folga e enviar o que couber.",
+      "A diferença está na escolha: procurar em largura e pegar sempre um caminho com o menor número de ligações.",
+    ],
+    termos: [
+      ["Busca em largura", "Explorar primeiro os vértices mais próximos da origem."],
+      ["Corte mínimo", "O conjunto de ligações mais apertado que separa a origem do destino."],
+    ],
+  },
+  "emparelhamento-bipartido": {
+    titulo: "Cada vaga com uma pessoa",
+    paragrafos: [
+      "Há pessoas de um lado e vagas do outro, e cada pessoa aceita só algumas. Você quer preencher o máximo de vagas.",
+      "Se a vaga desejada já tem dona, veja se quem está nela pode ir para outra. Assim um par novo abre espaço.",
+    ],
+    termos: [
+      ["Grafo bipartido", "Vértices em dois lados, com ligações só de um lado para o outro."],
+      ["Emparelhamento", "Pares escolhidos sem repetir vértice."],
+    ],
+  },
 };
 
 function getDesignEntries(): readonly CatalogEntry[] {
