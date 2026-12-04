@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Trilha</title>
+<script src="./support.js"></script>
+<script src="/_blob/d18a33f067da53612949405b55dce4bd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=Gabarito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2A45E8}a:hover{color:#10182F}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F6FB; color: #10182F; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.5">
+  <dc-import name="Topo" ativo="trilhas" hint-size="100%,65px"></dc-import>
+  <sc-if value="{{esperando}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 40px">Carregando a trilha.</p></sc-if>
+  <sc-if value="{{pronto}}" hint-placeholder-val="{{ true }}">
+    <section style="background: {{cor}}">
+      <div style="max-width: 1760px; margin: 0 auto; padding: 12px clamp(16px, 2.4vw, 48px) 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+        <nav aria-label="Você está em" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+          <a href="Trilhas.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #10182F; font-weight: 600">Trilhas</a><span aria-hidden="true">/</span><span aria-current="page">{{nome}}</span>
+        </nav>
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px clamp(40px, 6vw, 120px)">
+          <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+            <h1 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 800; font-size: clamp(42px, 5vw, 92px); line-height: 1.02; letter-spacing: -0.02em">{{nome}}</h1>
+            <p style="margin: 0; font-size: 21px; max-width: 36em; text-wrap: pretty">{{intro}}</p>
+          </div>
+          <div style="flex: 0 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+            <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 22px">O que você precisa saber antes</h2>
+            <ul style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px"><sc-for list="{{antes}}" as="a" hint-placeholder-count="3"><li>{{a.t}}</li></sc-for></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main style="max-width: 1760px; margin: 0 auto; padding: 40px clamp(16px, 2.4vw, 48px) 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 64px">
+      <section style="display: flex; flex-direction: column; gap: 20px">
+        <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.6vw, 42px); line-height: 1.1">Aulas</h2>
+        <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px clamp(20px, 2vw, 40px)">
+          <sc-for list="{{aulas}}" as="a" hint-placeholder-count="3">
+            <li style="display: flex; flex-direction: column; gap: 12px">
+              <dc-import name="Capa" slug="{{a.slug}}" hint-size="100%,240px"></dc-import>
+              <h3 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.15">{{a.n}}. {{a.nome}}</h3>
+              <p style="margin: 0; color: #47506B; text-wrap: pretty">{{a.texto}}</p>
+              <p style="margin: 0; font-weight: 600">{{a.estado}}</p>
+              <a href="{{a.href}}" style="margin-top: auto; align-self: flex-start; min-height: 50px; padding: 0 22px; box-sizing: border-box; border: 2px solid {{a.bd}}; border-radius: 13px; background: {{a.bg}}; color: {{a.fg}}; display: flex; align-items: center; font-weight: 700; text-decoration: none">{{a.acao}}</a>
+            </li>
+          </sc-for>
+        </ol>
+      </section>
+
+      <sc-if value="{{temGrafico}}" hint-placeholder-val="{{ true }}"><section style="background: #FFFFFF; border: 1px solid #D8DEEB; border-radius: 28px; padding: clamp(24px, 3vw, 56px); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 32px clamp(40px, 5vw, 96px)">
+        <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+          <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.6vw, 42px); line-height: 1.12; text-wrap: balance">O que acontece quando a entrada cresce?</h2>
+          <p style="margin: 0; color: #47506B; text-wrap: pretty">{{ajuda}}</p>
+          <div role="group" aria-label="{{rotGrupo}}" style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{ops}}" as="t" hint-placeholder-count="6"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-width: 56px; min-height: 48px; padding: 0 16px; border-radius: 13px; border: 2px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: inherit; font-size: 17px; font-weight: 600; cursor: pointer">{{t.n}}</button></sc-for>
+          </div>
+          <p aria-live="polite" style="margin: 0; font-size: 19px; font-weight: 600; text-wrap: pretty">{{frase}}</p>
+        </div>
+        <div style="flex: 1.4 1 460px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 18px">
+          <sc-for list="{{barras}}" as="b" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <span style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 600">{{b.nome}}</span><span>{{b.v}} operações</span></span>
+              <span style="display: block; height: 24px; width: {{b.w}}; min-width: 4px; background: #2A45E8; border-radius: 0 4px 4px 0; transition: width 0.35s ease"></span>
+            </div>
+          </sc-for>
+          <p style="margin: 0; color: #47506B; font-size: 16px">Operações são comparações mais escritas, medidas pelo laboratório.</p>
+        </div>
+      </section></sc-if>
+    </main>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cat":{"editor":"enum","options":["sorting","searching","graphs","dp","gulosos","arvores","ordem","fluxo","estrutura"],"default":"sorting","section":"Conteúdo"},"conteudo":{"editor":"enum","options":["completo","hoje"],"default":"completo","section":"Conteúdo"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { k: 3 };
+}
+componentDidMount() { if (!window.LabMotor) this.aguarda = setInterval(() => { if (window.LabMotor) { clearInterval(this.aguarda); this.forceUpdate(); } }, 80); }
+componentWillUnmount() { clearInterval(this.aguarda); }
+renderVals() {
+const M = window.LabMotor;
+if (!M) return { pronto: false, esperando: true };
+const cat = this.props.cat ?? 'sorting', t = M.trilhas.find((x) => x.id === cat), dp = cat === 'dp';
+const aulas = M.catalogo(cat, (this.props.conteudo ?? 'completo') === 'hoje'), temGrafico = M.cat(cat).length > 0;
+const base = {
+pronto: true, esperando: false, temGrafico, nome: t.nome, cor: t.cor, intro: t.intro, antes: t.antes.map((x) => ({ t: x })),
+aulas: aulas.map((m, i) => { const on = m.slug === 'bubble-sort'; return { slug: m.slug, n: i + 1, nome: m.nome, texto: m.texto, estado: on ? 'Em andamento: etapa 2 de 4' : 'Não iniciada', href: m.href, acao: on ? 'Continuar' : 'Abrir aula', bg: on ? '#2A45E8' : 'transparent', fg: on ? '#FFFFFF' : '#10182F', bd: on ? '#2A45E8' : '#10182F' }; }),
+ajuda: '', rotGrupo: '', ops: [], barras: [], frase: ''
+};
+if (!temGrafico) return base;
+if (this.cat !== cat) { this.cat = cat; this.B = M.bench(cat); }
+const B = this.B, sizes = B[0].points.map((p) => p.size), k = Math.min(this.state.k, (dp ? B.length : sizes.length) - 1);
+const un = cat === 'graphs' ? 'vértices' : 'itens', fmt = (n) => n.toLocaleString('pt-BR'), vezes = (a) => a.toFixed(1).replace('.', ',');
+const bloco = (n, i) => ({ n, on: i === k, bg: i === k ? '#10182F' : '#FFFFFF', fg: i === k ? '#FFFFFF' : '#10182F', bd: i === k ? '#10182F' : '#D8DEEB', pick: () => this.setState({ k: i }) });
+let barras, frase;
+if (dp) {
+const P = B[k].points, teto = Math.max(1, ...P.map((p) => p.operations)), a = P[0], z = P[P.length - 1];
+barras = P.map((p) => ({ nome: 'tamanho ' + p.size, v: fmt(p.operations), w: (p.operations / teto * 100) + '%' }));
+frase = M.nome(B[k].slug) + ': o tamanho cresce ' + vezes(z.size / a.size) + ' vezes e as operações crescem ' + vezes(z.operations / Math.max(1, a.operations)) + ' vezes.';
+} else {
+const teto = Math.max(1, ...B.map((b) => Math.max(...b.points.map((p) => p.operations))));
+barras = B.map((b) => ({ nome: M.nome(b.slug), v: fmt(b.points[k].operations), w: (b.points[k].operations / teto * 100) + '%' }));
+const o = [...B].sort((x, y) => y.points[k].operations - x.points[k].operations), a = o[0], z = o[o.length - 1];
+frase = a.points[k].operations === z.points[k].operations ? 'Com ' + sizes[k] + ' ' + un + ', os ' + B.length + ' fazem o mesmo número de operações.' : 'Com ' + sizes[k] + ' ' + un + ', ' + M.nome(a.slug) + ' faz ' + vezes(a.points[k].operations / Math.max(1, z.points[k].operations)) + ' vezes o trabalho de ' + M.nome(z.slug) + '.';
+}
+return Object.assign(base, {
+ajuda: dp ? 'Cada algoritmo tem uma entrada diferente. Escolha um e veja o custo em cada tamanho.' : 'Mude o tamanho da entrada e compare quantas operações cada algoritmo faz.',
+rotGrupo: dp ? 'Algoritmo' : 'Tamanho da entrada',
+ops: dp ? B.map((b, i) => bloco(M.nome(b.slug), i)) : sizes.map(bloco), barras, frase
+});
+}
+}
+</script>
+</body>
+</html>

@@ -1,10 +1,27 @@
-export type AlgorithmCategory = "sorting" | "searching" | "graphs" | "dp";
+export type AlgorithmCategory =
+  | "sorting"
+  | "searching"
+  | "graphs"
+  | "dp"
+  | "gulosos"
+  | "arvores"
+  | "ordem"
+  | "fluxo"
+  | "estrutura";
+
+export type Discipline = "fpaa" | "grafos";
+export type ModuleStatus = "pronto" | "em-construcao";
 
 export const CATEGORY_LABELS: Readonly<Record<AlgorithmCategory, string>> = {
   sorting: "Ordenação",
   searching: "Busca",
   graphs: "Grafos",
   dp: "Programação Dinâmica",
+  gulosos: "Gulosos",
+  arvores: "Árvores e caminhos mínimos",
+  ordem: "Ordem e cores",
+  fluxo: "Fluxo e emparelhamento",
+  estrutura: "Estrutura",
 };
 
 export interface GraphNode {
@@ -67,6 +84,7 @@ export interface BarsVisualState {
   readonly values: readonly number[];
   readonly states: readonly BarState[];
   readonly range?: { readonly left: number; readonly right: number };
+  readonly legend?: readonly VisualLegendItem[];
 }
 
 export type SearchCellState =
@@ -88,6 +106,7 @@ export interface SearchVisualState {
   readonly states: readonly SearchCellState[];
   readonly pointers: readonly SearchPointer[];
   readonly sortedNote?: string;
+  readonly legend?: readonly VisualLegendItem[];
 }
 
 export type GraphNodeState =
@@ -99,7 +118,33 @@ export type GraphNodeState =
   | "start"
   | "target";
 
-export type GraphEdgeState = "default" | "active" | "tree" | "path" | "relaxed";
+export type GraphEdgeState =
+  | "default"
+  | "active"
+  | "tree"
+  | "path"
+  | "relaxed"
+  | "saturated"
+  | "residual";
+
+export type VisualLegendColor =
+  | "amarelo"
+  | "rosa"
+  | "lilas"
+  | "azul"
+  | "verde"
+  | "laranja"
+  | "cinza";
+
+export interface VisualLegendItem {
+  readonly cor: VisualLegendColor;
+  readonly texto: string;
+}
+
+export interface GraphGroup {
+  readonly ids: readonly string[];
+  readonly label: string;
+}
 
 export interface GraphVisualState {
   readonly kind: "graph";
@@ -113,6 +158,13 @@ export interface GraphVisualState {
   readonly frontier: readonly string[];
   readonly frontierLabel: string;
   readonly path: readonly string[];
+  readonly capacities?: Readonly<Record<string, number>>;
+  readonly flows?: Readonly<Record<string, number>>;
+  readonly nodeColors?: Readonly<Record<string, number | null>>;
+  readonly nodeLabels?: Readonly<Record<string, string>>;
+  readonly groups?: readonly GraphGroup[];
+  readonly summaryBadge?: string;
+  readonly legend?: readonly VisualLegendItem[];
 }
 
 export type DpCellState =
@@ -134,6 +186,7 @@ export interface DpTableVisualState {
   readonly colHeaders: readonly string[];
   readonly cells: readonly (readonly DpCell[])[];
   readonly summaryBadge?: string;
+  readonly legend?: readonly VisualLegendItem[];
 }
 
 export type VisualState =
@@ -218,6 +271,8 @@ export interface AlgorithmModule {
   readonly slug: string;
   readonly name: string;
   readonly category: AlgorithmCategory;
+  readonly status: ModuleStatus;
+  readonly disciplines: readonly Discipline[];
   readonly inputKind: AlgorithmInput["kind"];
   readonly summary: string;
   readonly invariant: string;

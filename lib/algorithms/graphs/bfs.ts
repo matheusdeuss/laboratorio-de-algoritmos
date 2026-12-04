@@ -454,6 +454,8 @@ export const bfsModule: AlgorithmModule = {
   slug: "bfs",
   name: "Busca em Largura (BFS)",
   category: "graphs",
+  status: "pronto",
+  disciplines: ["fpaa", "grafos"],
   inputKind: "graph",
   summary:
     "Explora o grafo camada por camada usando uma fila FIFO, garantindo o caminho com menor número de arestas em grafos não ponderados.",

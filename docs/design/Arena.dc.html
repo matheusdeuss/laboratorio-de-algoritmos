@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Arena</title>
+<script src="./support.js"></script>
+<script src="/_blob/d18a33f067da53612949405b55dce4bd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=Gabarito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2A45E8}a:hover{color:#10182F}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F6FB; color: #10182F; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.45">
+  <dc-import name="Topo" ativo="arena" hint-size="100%,65px"></dc-import>
+  <sc-if value="{{esperando}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 40px">Carregando a Arena.</p></sc-if>
+  <sc-if value="{{pronto}}" hint-placeholder-val="{{ true }}">
+    <main style="max-width: 1920px; margin: 0 auto; padding: 18px clamp(16px, 2.4vw, 48px) 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 40px">
+        <div style="flex: 1 1 360px; min-width: 0">
+          <h1 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 800; font-size: clamp(32px, 2.8vw, 48px); line-height: 1.06; letter-spacing: -0.02em">Arena</h1>
+          <p style="margin: 0; color: #47506B; text-wrap: pretty">Dois algoritmos para o mesmo problema e a mesma entrada. Vence quem precisar de menos operações.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <label style="display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 600">Problema
+            <select value="{{prob}}" onChange="{{mProb}}" style="min-height: 46px; min-width: 190px; padding: 0 12px; border: 2px solid #8390B0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 17px"><sc-for list="{{problemas}}" as="x" hint-placeholder-count="3"><option value="{{x.slug}}">{{x.nome}}</option></sc-for></select>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 600">Primeiro algoritmo
+            <select value="{{a}}" onChange="{{mA}}" style="min-height: 46px; min-width: 180px; padding: 0 12px; border: 2px solid #8390B0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 17px"><sc-for list="{{opA}}" as="x" hint-placeholder-count="9"><option value="{{x.slug}}">{{x.nome}}</option></sc-for></select>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 600">Segundo algoritmo
+            <select value="{{b}}" onChange="{{mB}}" style="min-height: 46px; min-width: 180px; padding: 0 12px; border: 2px solid #8390B0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 17px"><sc-for list="{{opB}}" as="x" hint-placeholder-count="2"><option value="{{x.slug}}">{{x.nome}}</option></sc-for></select>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 600">Entrada
+            <select value="{{pid}}" onChange="{{mP}}" style="min-height: 46px; min-width: 180px; padding: 0 12px; border: 2px solid #8390B0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 17px"><sc-for list="{{presets}}" as="x" hint-placeholder-count="4"><option value="{{x.k}}">{{x.nome}}</option></sc-for></select>
+          </label>
+        </div>
+      </div>
+
+      <sc-if value="{{temErro}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 14px 18px; border-radius: 13px; background: #FFE3EC; color: #8A1238; font-weight: 600">{{erro}}</p></sc-if>
+
+      <sc-if value="{{ok}}" hint-placeholder-val="{{ true }}">
+        <div tabIndex="0" onKeyDown="{{tecla}}" aria-label="Duelo. Espaço inicia ou pausa, setas mudam o passo, R reinicia." style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px">
+            <sc-for list="{{lados}}" as="d" hint-placeholder-count="2">
+              <section aria-label="{{d.nome}}" style="min-width: 0; background: #10182F; color: #FFFFFF; border-radius: 24px; padding: 18px clamp(16px, 1.8vw, 32px); box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+                <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px">
+                  <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 27px; line-height: 1.1">{{d.nome}}</h2>
+                  <span style="font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-size: 15px; color: #C9D1E8">{{d.estado}}</span>
+                </div>
+                <dc-import name="Palco" visual="{{d.visual}}" tema="escuro" alt="{{alt}}" legenda="{{nao}}" hint-size="100%,320px"></dc-import>
+                <p style="margin: 0; min-height: 50px; font-size: 18px; text-wrap: pretty">{{d.texto}}</p>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <span style="display: flex; justify-content: space-between; gap: 12px"><span>{{d.c}} comparações + {{d.w}} escritas</span><strong>{{d.ops}} operações</strong></span>
+                  <span style="display: block; height: 14px; border-radius: 4px; background: #2A3557"><span style="display: block; height: 14px; border-radius: 4px; width: {{d.pct}}; background: #FFCB52; transition: width 0.25s ease"></span></span>
+                </div>
+              </section>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 14px 24px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+              <button type="button" onClick="{{toca}}" style="min-height: 52px; padding: 0 24px; border: 2px solid #2A45E8; border-radius: 14px; background: #2A45E8; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">{{rotulo}}</button>
+              <button type="button" onClick="{{prox}}" style="min-height: 52px; padding: 0 18px; border: 2px solid #10182F; border-radius: 14px; background: transparent; color: #10182F; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">Próximo passo</button>
+              <button type="button" onClick="{{zera}}" style="min-height: 52px; padding: 0 18px; border: 2px solid #10182F; border-radius: 14px; background: transparent; color: #10182F; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">Reiniciar</button>
+              <button type="button" onClick="{{fim}}" style="min-height: 52px; padding: 0 14px; border: 0; background: transparent; color: #2A45E8; font-family: inherit; font-size: 17px; font-weight: 700; text-decoration: underline; cursor: pointer">Ver resultado</button>
+            </div>
+            <section aria-live="polite" style="flex: 1 1 420px; min-width: 0; background: {{vbg}}; border-radius: 18px; padding: 12px 20px; box-sizing: border-box">
+              <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2">{{vtit}}</h2>
+              <p style="margin: 0; text-wrap: pretty">{{vtxt}}</p>
+            </section>
+          </div>
+        </div>
+      </sc-if>
+    </main>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.chave = '';
+this.state = { prob: 'ordenar', a: 'bubble-sort', b: 'merge-sort', p: 0, t: 8, on: false };
+}
+componentDidMount() { if (!window.LabMotor) this.aguarda = setInterval(() => { if (window.LabMotor) { clearInterval(this.aguarda); this.forceUpdate(); } }, 80); }
+componentWillUnmount() { clearInterval(this.aguarda); this.stop(); }
+stop() { clearInterval(this.timer); this.timer = null; }
+renderVals() {
+const M = window.LabMotor, st = this.state;
+if (!M) return { pronto: false, esperando: true };
+/* O par vem do problema, não do tipo de entrada. */
+const Q = M.duelos(), atual = Q.find((x) => x.id === st.prob) || Q[0], D = atual.slugs.map((s) => M.get(s)), ma = M.get(st.a), par = D.filter((m) => m.slug !== st.a), P = ma.presets, p = Math.min(st.p, P.length - 1);
+const k = st.a + st.b + p;
+if (k !== this.chave) { this.chave = k; this.R = [M.exec(st.a, P[p].input), M.exec(st.b, P[p].input)]; }
+const troca = (x) => { this.stop(); this.setState({ t: 0, on: false, ...x }); };
+const item = (m) => ({ slug: m.slug, nome: M.nome(m.slug) });
+const o = {
+pronto: true, esperando: false, nao: false, prob: atual.id, problemas: Q.map((x) => ({ slug: x.id, nome: x.nome })), a: st.a, b: st.b, opA: D.map(item), opB: par.map(item), pid: String(p), presets: P.map((x, i) => ({ k: String(i), nome: x.label })),
+mProb: (e) => { const n = Q.find((x) => x.id === e.target.value); troca({ prob: n.id, a: n.slugs[0], b: n.slugs[1], p: 0 }); },
+mA: (e) => { const a = e.target.value; troca({ a, b: a === st.b ? atual.slugs.find((s) => s !== a) : st.b, p: 0 }); },
+mB: (e) => troca({ b: e.target.value }), mP: (e) => troca({ p: Number(e.target.value) }),
+alt: 'clamp(200px, calc(100vh - 540px), 760px)'
+};
+const ruim = this.R.findIndex((r) => !r.ok);
+if (ruim >= 0) return Object.assign(o, { ok: false, temErro: true, erro: M.nome(ruim === 0 ? st.a : st.b) + ' não aceita esta entrada. ' + this.R[ruim].error, lados: [] });
+const [A, B] = this.R.map((r) => r.steps), max = Math.max(A.length, B.length) - 1, tot = [A, B].map((S) => S[S.length - 1].metrics.totalOperations), teto = Math.max(1, ...tot), t = Math.min(st.t, max);
+const lado = (slug, S) => { const i = Math.min(t, S.length - 1), s = S[i]; return { nome: M.nome(slug), visual: s.visual, texto: s.narration, c: s.metrics.comparisons, w: s.metrics.writes, ops: s.metrics.totalOperations, pct: (s.metrics.totalOperations / teto * 100) + '%', estado: i === S.length - 1 ? 'terminou' : 'passo ' + (i + 1) + ' de ' + S.length }; };
+const acabou = t >= max, go = (n) => { this.stop(); this.setState({ t: Math.max(0, Math.min(max, n)), on: false }); };
+const toca = () => {
+if (st.on) { this.stop(); this.setState({ on: false }); return; }
+this.stop(); this.setState({ on: true, t: acabou ? 0 : t });
+this.timer = setInterval(() => { const n = this.state.t + 1; if (n > max) { this.stop(); this.setState({ on: false }); } else this.setState({ t: n }); }, 500);
+};
+const empate = tot[0] === tot[1], g = tot[0] < tot[1] ? 0 : 1, nomes = [M.nome(st.a), M.nome(st.b)];
+return Object.assign(o, {
+ok: true, temErro: false, erro: '', lados: [lado(st.a, A), lado(st.b, B)], toca, rotulo: st.on ? 'Pausar' : acabou ? 'Duelar de novo' : 'Iniciar duelo', prox: () => go(t + 1), zera: () => go(0), fim: () => go(max),
+tecla: (e) => {
+const bt = e.target && e.target.tagName === 'BUTTON';
+if (e.key === 'ArrowRight') { e.preventDefault(); go(t + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(t - 1); } else if (e.key === ' ' && !bt) { e.preventDefault(); toca(); } else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); go(0); }
+},
+vbg: acabou ? '#D3F3E1' : '#E6EAFD',
+vtit: !acabou ? 'Quem você acha que vence?' : empate ? 'Empate: ' + tot[0] + ' operações cada' : nomes[g] + ' venceu com ' + tot[g] + ' operações',
+vtxt: !acabou ? 'Dê o seu palpite. Depois troque a entrada e veja se o resultado muda.' : empate ? 'Nesta entrada os dois fazem o mesmo trabalho. Troque a entrada e compare de novo.' : nomes[1 - g] + ' precisou de ' + tot[1 - g] + '. Troque a entrada e veja se o resultado se mantém.'
+});
+}
+}
+</script>
+</body>
+</html>

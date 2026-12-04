@@ -467,6 +467,8 @@ export const dfsModule: AlgorithmModule = {
   slug: "dfs",
   name: "Busca em Profundidade (DFS)",
   category: "graphs",
+  status: "pronto",
+  disciplines: ["fpaa", "grafos"],
   inputKind: "graph",
   summary:
     "Mergulha o mais fundo possível em cada ramo usando uma pilha LIFO antes de retroceder (backtracking) para ramos pendentes.",

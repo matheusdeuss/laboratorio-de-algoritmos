@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Palco lado a lado</title>
+<script src="./support.js"></script>
+<script src="/_blob/d18a33f067da53612949405b55dce4bd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=Gabarito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 100%; display: grid; grid-template-columns: {{colunas}}; gap: 16px; background: {{fundo}}; color: {{fg}}; font-family: 'Gabarito', 'Segoe UI', sans-serif; line-height: 1.2">
+  <sc-for list="{{lados}}" as="d" hint-placeholder-count="2">
+    <div style="min-width: 0; height: {{alt}}; display: flex; flex-direction: column">
+      <span style="height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 19px; white-space: nowrap">{{d.rotulo}}</span>
+      <dc-import name="Palco" visual="{{d.visual}}" tema="{{tema}}" alt="{{altDentro}}" legenda="{{legenda}}" fundo="transparent" hint-size="100%,366px"></dc-import>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"visual":{"editor":null},"tema":{"editor":"enum","options":["escuro","claro"],"default":"escuro"},"alt":{"editor":null},"legenda":{"editor":"boolean","default":true},"fundo":{"editor":null},"empilha":{"editor":"boolean","default":true},"$preview":{"width":1120,"height":440}}'>
+class Component extends DCLogic {
+renderVals() {
+const escuro = (this.props.tema ?? 'escuro') === 'escuro', alt = this.props.alt ?? '440px';
+const nodes = [{ id: 'A', label: 'A', x: 16, y: 24 }, { id: 'B', label: 'B', x: 16, y: 76 }, { id: 'C', label: 'C', x: 50, y: 24 }, { id: 'D', label: 'D', x: 84, y: 24 }, { id: 'E', label: 'E', x: 84, y: 76 }];
+const edges = [['A', 'C'], ['B', 'C'], ['C', 'D'], ['B', 'E']].map((e) => ({ from: e[0], to: e[1] }));
+const lado = (rotulo, ordem, frontierLabel, frontier) => ({ rotulo, visual: { kind: 'graph', directed: true, nodes, edges, edgeStates: {}, nodeStates: Object.fromEntries(ordem.map((n) => [n, 'path'])), nodeLabels: Object.fromEntries(ordem.map((n, i) => [n, (i + 1) + 'º'])), frontierLabel, frontier, legend: [{ cor: 'verde', texto: 'já na ordem' }] } });
+const V = this.props.visual || { kind: 'duplo', esquerda: lado('Kahn', ['A', 'B', 'C', 'E', 'D'], 'Fila', []), direita: lado('Busca em profundidade', ['B', 'E', 'A', 'C', 'D'], 'Pilha', []) };
+return {
+lados: [V.esquerda, V.direita], alt, altDentro: 'calc(' + alt + ' - 34px)', tema: escuro ? 'escuro' : 'claro', legenda: this.props.legenda ?? true,
+fg: escuro ? '#FFFFFF' : '#10182F', fundo: this.props.fundo ?? (this.props.visual ? 'transparent' : escuro ? '#10182F' : '#FFFFFF'),
+colunas: (this.props.empilha ?? true) ? 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))' : 'minmax(0, 1fr) minmax(0, 1fr)'
+};
+}
+}
+</script>
+</body>
+</html>

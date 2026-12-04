@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Montador de slide</title>
+<script src="./support.js"></script>
+<script src="/_blob/d18a33f067da53612949405b55dce4bd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=Gabarito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="background: #F4F6FB; color: #10182F; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.45">
+  <sc-if value="{{pronto}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <form onSubmit="{{nada}}" style="flex: 1 1 320px; min-width: 0; max-width: 480px; background: #FFFFFF; border: 1px solid #D8DEEB; border-radius: 24px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+        <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600">Algoritmo
+          <select value="{{slug}}" onChange="{{mSlug}}" style="min-height: 46px; padding: 0 12px; border: 2px solid #8390B0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 17px">
+            <sc-for list="{{algos}}" as="a" hint-placeholder-count="12"><option value="{{a.slug}}">{{a.nome}}</option></sc-for>
+          </select>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600">Exemplo
+          <select value="{{pid}}" onChange="{{mPid}}" style="min-height: 46px; padding: 0 12px; border: 2px solid #8390B0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 17px">
+            <sc-for list="{{exemplos}}" as="p" hint-placeholder-count="4"><option value="{{p.k}}">{{p.nome}}</option></sc-for>
+          </select>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600">Começar no passo {{inicioTxt}} de {{total}}
+          <input type="range" min="0" max="{{max}}" value="{{inicio}}" onChange="{{mIni}}" style="width: 100%; height: 30px; accent-color: #2A45E8">
+        </label>
+        <div role="group" aria-label="Mostrar no slide" style="display: flex; flex-direction: column">
+          <span style="font-weight: 600">Mostrar no slide</span>
+          <sc-for list="{{opcoes}}" as="q" hint-placeholder-count="4">
+            <label style="min-height: 44px; display: flex; align-items: center; gap: 12px"><input type="checkbox" checked="{{q.on}}" onChange="{{q.troca}}" style="width: 22px; height: 22px; flex: none; accent-color: #2A45E8"><span>{{q.nome}}</span></label>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px">
+          <label style="flex: 1 1 130px; display: flex; flex-direction: column; gap: 4px; font-weight: 600">Fundo
+            <select value="{{tema}}" onChange="{{mTema}}" style="min-height: 46px; padding: 0 12px; border: 2px solid #8390B0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 17px"><option value="escuro">Escuro</option><option value="claro">Claro</option></select>
+          </label>
+          <label style="flex: 1 1 130px; display: flex; flex-direction: column; gap: 4px; font-weight: 600">Tamanho
+            <select value="{{formato}}" onChange="{{mForm}}" style="min-height: 46px; padding: 0 12px; border: 2px solid #8390B0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 17px"><option value="inteiro">Slide inteiro</option><option value="metade">Metade do slide</option></select>
+          </label>
+        </div>
+      </form>
+
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <div style="width: {{largPrev}}; border: 1px solid #C4CDE0; border-radius: 18px; overflow: hidden">
+          <dc-import name="Slide" slug="{{slug}}" entrada="{{entrada}}" inicio="{{inicio}}" tema="{{tema}}" formato="{{formato}}" codigo="{{codigo}}" narracao="{{narracao}}" controles="{{controles}}" perguntar="{{perguntar}}" hint-size="100%,480px"></dc-import>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #D8DEEB; border-radius: 24px; padding: 22px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+          <div role="group" aria-label="Como você vai usar" style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{saidas}}" as="s" hint-placeholder-count="4">
+              <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="min-height: 46px; padding: 0 16px; border: 2px solid {{s.bd}}; border-radius: 12px; background: {{s.bg}}; color: {{s.fg}}; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{s.nome}}</button>
+            </sc-for>
+          </div>
+          <p style="margin: 0; color: #47506B; max-width: 62em; text-wrap: pretty">{{ajuda}}</p>
+          <div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px">
+            <textarea readonly="{{ro}}" aria-label="Texto para copiar" value="{{cod}}" onFocus="{{seleciona}}" rows="3" style="flex: 1 1 380px; min-width: 0; padding: 12px 14px; box-sizing: border-box; border: 2px solid #8390B0; border-radius: 12px; background: #F4F6FB; color: #10182F; font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-size: 15px; line-height: 1.4; resize: vertical"></textarea>
+            <button type="button" onClick="{{copia}}" style="min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: #2A45E8; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">{{rotCopia}}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{esperando}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 24px">Carregando os algoritmos.</p></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"slug":{"editor":"enum","options":["bubble-sort","merge-sort","quick-sort","linear-search","binary-search","jump-search","bfs","dfs","dijkstra","fibonacci-dp","knapsack-01","lcs"],"default":"bubble-sort"},"$preview":{"width":1360,"height":960}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { slug: props.slug ?? 'bubble-sort', pid: 0, inicio: 2, codigo: true, narracao: true, controles: true, perguntar: true, tema: 'escuro', formato: 'inteiro', saida: 0, copiado: '' };
+}
+componentDidMount() { if (!window.LabMotor) this.aguarda = setInterval(() => { if (window.LabMotor) { clearInterval(this.aguarda); this.forceUpdate(); } }, 80); }
+componentWillUnmount() { clearInterval(this.aguarda); }
+renderVals() {
+const M = window.LabMotor, st = this.state;
+if (!M) return { pronto: false, esperando: true };
+const mod = M.get(st.slug), pre = mod.presets[st.pid] || mod.presets[0], r = M.exec(st.slug, pre.input), max = r.steps.length - 1, ini = Math.min(st.inicio, max);
+const set = (x) => this.setState({ copiado: '', ...x });
+const meio = st.formato === 'metade';
+const url = 'https://laboratorio-de-algoritmos.vercel.app/embed/' + st.slug + '?exemplo=' + pre.id + '&passo=' + (ini + 1) + '&codigo=' + (st.codigo && !meio ? 1 : 0) + '&narracao=' + (st.narracao ? 1 : 0) + '&controles=' + (st.controles ? 1 : 0) + '&perguntar=' + (st.perguntar ? 1 : 0) + '&fundo=' + st.tema + '&tamanho=' + st.formato;
+const cods = ['<iframe src="' + url + '" width="' + (meio ? 640 : 1280) + '" height="720" title="' + M.nome(st.slug) + ' passo a passo" style="border:0" allow="fullscreen"></iframe>', url, st.slug + '-' + pre.id + '.html', st.slug + '-passo-' + (ini + 1) + '.png'];
+const ajudas = [
+'Para slides feitos em HTML, como reveal.js, Slidev ou Quarto. Cole o código no slide e a animação roda dentro dele.',
+'Para qualquer apresentador. Coloque o link em um botão do slide: ele abre em tela cheia e as setas do passador funcionam.',
+'Um único arquivo HTML que abre em qualquer navegador sem internet. Leve no pen drive ou deixe no ambiente da disciplina.',
+'A imagem deste passo, para apostila, prova ou PDF. Ela traz o link da versão interativa no rodapé.'
+];
+return {
+pronto: true, esperando: false, nada: (e) => e.preventDefault(), ro: true,
+slug: st.slug, algos: M.all().map((m) => ({ slug: m.slug, nome: M.nome(m.slug) })),
+mSlug: (e) => set({ slug: e.target.value, pid: 0, inicio: 2 }),
+pid: String(st.pid), exemplos: mod.presets.map((p, k) => ({ k: String(k), nome: p.label })), mPid: (e) => set({ pid: Number(e.target.value), inicio: 0 }),
+entrada: pre.input, inicio: ini, inicioTxt: ini + 1, total: r.steps.length, max, mIni: (e) => set({ inicio: Number(e.target.value) }),
+opcoes: [['perguntar', 'Perguntar à turma antes de cada resultado'], ['codigo', 'Pseudocódigo (slide inteiro)'], ['narracao', 'Explicação do passo'], ['controles', 'Botões']].map((x) => ({ nome: x[1], on: st[x[0]], troca: () => set({ [x[0]]: !st[x[0]] }) })),
+codigo: st.codigo, narracao: st.narracao, controles: st.controles, perguntar: st.perguntar,
+tema: st.tema, mTema: (e) => set({ tema: e.target.value }), formato: st.formato, mForm: (e) => set({ formato: e.target.value }),
+largPrev: meio ? 'min(100%, 560px)' : '100%',
+saidas: ['Código para slide HTML', 'Link', 'Arquivo sem internet', 'Imagem do passo'].map((nome, k) => ({ nome, on: st.saida === k, bg: st.saida === k ? '#10182F' : '#FFFFFF', fg: st.saida === k ? '#FFFFFF' : '#10182F', bd: st.saida === k ? '#10182F' : '#D8DEEB', pick: () => set({ saida: k }) })),
+ajuda: ajudas[st.saida], cod: cods[st.saida], seleciona: (e) => e.target.select(),
+rotCopia: st.copiado || ['Copiar código', 'Copiar link', 'Baixar arquivo', 'Baixar imagem'][st.saida],
+copia: () => {
+if (st.saida > 1) { this.setState({ copiado: 'Disponível no site' }); return; }
+const falhou = () => this.setState({ copiado: 'Selecione e copie' });
+try { navigator.clipboard.writeText(cods[st.saida]).then(() => this.setState({ copiado: 'Copiado' }), falhou); } catch (err) { falhou(); }
+}
+};
+}
+}
+</script>
+</body>
+</html>

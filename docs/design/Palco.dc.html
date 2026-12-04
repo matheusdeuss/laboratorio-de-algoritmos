@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Palco</title>
+<script src="./support.js"></script>
+<script src="/_blob/d18a33f067da53612949405b55dce4bd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=Gabarito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="container-type: size; width: 100%; height: {{alt}}; background: {{fundo}}; color: {{fg}}; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif; line-height: 1.25">
+  <div style="height: 100cqh; display: flex; flex-direction: column; gap: 2cqh">
+    <sc-if value="{{temInfo}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqh 3cqw; font-size: clamp(14px, 4.4cqh, 34px)">
+        <sc-for list="{{info}}" as="t" hint-placeholder-count="2">
+          <span>{{t.k}} <strong>{{t.v}}</strong></span>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ehBarras}}" hint-placeholder-val="{{ true }}">
+      <div style="flex: 1 1 0; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: clamp(2px, 1.1cqw, 18px)">
+        <sc-for list="{{barras}}" as="b" hint-placeholder-count="8">
+          <div style="flex: 1 1 0; min-width: 0; max-width: 9cqw; display: flex; flex-direction: column; align-items: center; gap: 0.8cqh; opacity: {{b.op}}; font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace">
+            <span style="font-size: {{b.fs}}; font-weight: 600">{{b.v}}</span>
+            <div style="width: 100%; height: {{b.h}}; background: {{b.bg}}; border-radius: 1cqh 1cqh 0 0; transition: height 0.25s ease, background 0.25s ease"></div>
+            <span style="font-size: {{b.fi}}; color: {{fraco}}">{{b.i}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ehBusca}}" hint-placeholder-val="{{ false }}">
+      <div style="flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; gap: clamp(2px, 0.8cqw, 12px); font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace">
+        <sc-for list="{{celulas}}" as="c" hint-placeholder-count="9">
+          <div style="flex: 1 1 0; min-width: 0; max-width: 12cqw; display: flex; flex-direction: column; align-items: center; gap: 1.4cqh">
+            <span style="font-size: {{c.fi}}; color: {{fraco}}">{{c.i}}</span>
+            <div style="width: 100%; height: {{c.h}}; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 0.5cqh solid {{c.bd}}; border-radius: 2cqh; background: {{c.bg}}; color: {{c.fg}}; opacity: {{c.op}}; font-size: {{c.fs}}; font-weight: 600; transition: background 0.25s ease, opacity 0.25s ease">{{c.v}}</div>
+            <span style="height: 7cqh; font-size: {{c.fi}}; font-weight: 600; white-space: nowrap">{{c.p}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ehGrafo}}" hint-placeholder-val="{{ false }}">
+      <div style="flex: 1 1 0; min-height: 0; position: relative; width: min(100%, 140cqh); margin: 0 auto">
+        <sc-for list="{{grupos}}" as="g" hint-placeholder-count="0">
+          <div style="position: absolute; left: {{g.x}}; width: {{g.w}}; top: 0; bottom: 0; box-sizing: border-box; border: 2px solid {{bordaG}}; border-radius: 3cqh; text-align: center; font-weight: 600; font-size: clamp(13px, 4cqh, 30px); padding-top: 1cqh">{{g.t}}</div>
+        </sc-for>
+        <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
+          <path d="{{e0}}" style="fill: none; stroke: {{k0}}; stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linecap: round"></path>
+          <path d="{{e1}}" style="fill: none; stroke: {{k1}}; stroke-width: 4; vector-effect: non-scaling-stroke; stroke-linecap: round"></path>
+          <path d="{{e2}}" style="fill: none; stroke: {{k2}}; stroke-width: 5; vector-effect: non-scaling-stroke; stroke-linecap: round"></path>
+          <path d="{{e3}}" style="fill: none; stroke: {{k3}}; stroke-width: 6; vector-effect: non-scaling-stroke; stroke-linecap: round"></path>
+          <path d="{{e4}}" style="fill: none; stroke: {{k4}}; stroke-width: 7; vector-effect: non-scaling-stroke; stroke-linecap: round"></path>
+          <path d="{{e5}}" style="fill: none; stroke: {{k5}}; stroke-width: 6; vector-effect: non-scaling-stroke; stroke-linecap: round"></path>
+          <path d="{{e6}}" style="fill: none; stroke: {{k6}}; stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-dasharray: 8 8"></path>
+          <path d="{{e7}}" style="fill: none; stroke: {{k6}}; stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linecap: round"></path>
+        </svg>
+        <sc-for list="{{pesos}}" as="w" hint-placeholder-count="0">
+          <span style="position: absolute; left: {{w.x}}; top: {{w.y}}; transform: translate(-50%, -50%); padding: 0.4cqh 1.6cqh; border-radius: 1.4cqh; background: {{chip}}; color: {{fg}}; font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-weight: 600; font-size: clamp(13px, 4.4cqh, 32px)">{{w.t}}</span>
+        </sc-for>
+        <sc-for list="{{nos}}" as="n" hint-placeholder-count="6">
+          <div style="position: absolute; left: {{n.x}}; top: {{n.y}}; transform: translate(-50%, -50%); width: 13cqh; height: 13cqh; box-sizing: border-box; border: {{n.bw}} solid {{n.bd}}; border-radius: 50%; background: {{n.bg}}; color: {{n.fg}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: clamp(14px, 5.6cqh, 40px); transition: background 0.25s ease">{{n.t}}</div>
+        </sc-for>
+        <sc-for list="{{nos}}" as="n" hint-placeholder-count="6">
+          <span style="position: absolute; left: {{n.x}}; top: {{n.yd}}; transform: translate(-50%, 0); font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-weight: 600; font-size: clamp(13px, 4cqh, 30px)">{{n.d}}</span>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ehTabela}}" hint-placeholder-val="{{ false }}">
+      <div style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.8cqh; overflow-x: auto; font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace">
+        <sc-for list="{{linhas}}" as="l" hint-placeholder-count="5">
+          <div style="display: flex; gap: 0.8cqh; height: {{l.h}}">
+            <span style="flex: 0 0 {{larg}}; min-width: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 1cqw; box-sizing: border-box; overflow: hidden; white-space: nowrap; font-size: {{l.fs}}; color: {{fraco}}">{{l.t}}</span>
+            <sc-for list="{{l.cel}}" as="c" hint-placeholder-count="8">
+              <span style="flex: 1 1 0; min-width: 26px; max-width: 12cqw; display: flex; align-items: center; justify-content: center; border-radius: 1cqh; background: {{c.bg}}; color: {{c.fg}}; font-size: {{l.fs}}; font-weight: {{c.fw}}; transition: background 0.25s ease">{{c.v}}</span>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{legenda}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6cqh 2.4cqw; font-size: clamp(13px, 3.4cqh, 26px); color: {{fraco}}">
+        <sc-for list="{{leg}}" as="g" hint-placeholder-count="4">
+          <span style="display: flex; align-items: center; gap: 0.5em"><span aria-hidden="true" style="width: 0.85em; height: 0.85em; border-radius: 0.25em; background: {{g.c}}"></span>{{g.t}}</span>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"visual":{"editor":null},"tema":{"editor":"enum","options":["escuro","claro"],"default":"escuro"},"alt":{"editor":null},"legenda":{"editor":"boolean","default":true},"fundo":{"editor":null},"$preview":{"width":720,"height":400}}'>
+class Component extends DCLogic {
+renderVals() {
+const solo = !this.props.visual;
+const V = this.props.visual || { kind: 'bars', values: [12, 34, 7, 48, 29, 19, 3, 25], states: ['default', 'comparing', 'comparing', 'default', 'default', 'default', 'default', 'default'] };
+const escuro = (this.props.tema ?? 'escuro') === 'escuro';
+const K = escuro
+? { fg: '#FFFFFF', fraco: '#C9D1E8', base: '#5F6E9C', cel: '#2A3861', celFg: '#FFFFFF', aresta: '#5F6E9C', chip: '#10182F', am: '#FFCB52', ro: '#FF8DBB', li: '#C9A6FF', ce: '#8CCBFF', ve: '#86DDB0', la: '#FFAE7A', ci: '#9AA6C8', borda: '#C9D1E8' }
+: { fg: '#10182F', fraco: '#47506B', base: '#AEB9D4', cel: '#E6EAF4', celFg: '#10182F', aresta: '#AEB9D4', chip: '#FFFFFF', am: '#FFB81F', ro: '#F0588F', li: '#A97BF5', ce: '#5AB0F5', ve: '#35B57E', la: '#FF9557', ci: '#8D9ABD', borda: '#47506B' };
+const ink = '#10182F';
+const o = { alt: this.props.alt ?? '400px', fundo: this.props.fundo ?? (solo ? (escuro ? ink : '#FFFFFF') : 'transparent'), fg: K.fg, fraco: K.fraco, chip: K.chip, legenda: this.props.legenda ?? true, ehBarras: V.kind === 'bars', ehBusca: V.kind === 'search', ehGrafo: V.kind === 'graph', ehTabela: V.kind === 'dp-table', info: [], barras: [], celulas: [], nos: [], pesos: [], grupos: [], bordaG: K.base, linhas: [], leg: [], larg: '0px' };
+if (V.kind === 'bars') {
+const c = { default: K.base, comparing: K.am, swapping: K.ro, pivot: K.li, subarray: K.ce, sorted: K.ve };
+const lo = Math.min(...V.values), hi = Math.max(...V.values), n = V.values.length, f = 'clamp(11px, min(5.4cqh, ' + (44 / n) + 'cqw), 48px)', fi = 'clamp(11px, min(4cqh, ' + (36 / n) + 'cqw), 34px)';
+o.barras = V.values.map((v, i) => ({ v, i, fs: f, fi, h: (6 + (hi === lo ? 0.6 : (v - lo) / (hi - lo)) * 58) + 'cqh', bg: c[V.states[i]] || K.base, op: !V.range || (i >= V.range.left && i <= V.range.right) ? 1 : 0.55 }));
+if (!n) o.info = [{ k: 'Vetor vazio:', v: 'nada a ordenar' }];
+o.leg = [{ c: K.am, t: 'comparando' }, { c: K.ro, t: 'trocando ou escrevendo' }, { c: K.li, t: 'pivô' }, { c: K.ce, t: 'trecho atual' }, { c: K.ve, t: 'no lugar final' }];
+} else if (V.kind === 'search') {
+const n = V.values.length, f = 'clamp(12px, min(9cqh, ' + (38 / n) + 'cqw), 64px)', fi = 'clamp(11px, min(4.4cqh, ' + (22 / n) + 'cqw), 32px)';
+const c = { default: [K.cel, K.celFg, K.cel, 1], window: [K.ce, ink, K.ce, 1], checking: [K.am, ink, K.fg, 1], eliminated: [K.cel, K.celFg, K.cel, 0.4], found: [K.ve, ink, K.fg, 1] };
+o.celulas = V.values.map((v, i) => { const s = c[V.states[i]] || c.default; return { v, i, fs: f, fi, h: 'min(34cqh, ' + (90 / n) + 'cqw)', bg: s[0], fg: s[1], bd: s[2], op: s[3], p: V.pointers.filter((p) => p.index === i).map((p) => p.label).join(' ') }; });
+o.info = [{ k: 'Alvo:', v: String(V.target) }];
+if (V.sortedNote) o.info.push({ k: '', v: V.sortedNote });
+o.leg = [{ c: K.am, t: 'olhando agora' }, { c: K.ce, t: 'ainda possível' }, { c: K.cel, t: 'sem olhar ou descartado' }, { c: K.ve, t: 'encontrado' }];
+} else if (V.kind === 'graph') {
+const pos = {}; V.nodes.forEach((n) => { pos[n.id] = [n.x, n.y * 0.88 + 3]; });
+const tipo = ['default', 'tree', 'relaxed', 'active', 'path', 'saturated', 'residual'], d = ['', '', '', '', '', '', '', ''], r = 1.8, ES = V.edgeStates || {}, cap = V.capacities, flu = V.flows || {};
+V.edges.forEach((e) => {
+const a = pos[e.from], b = pos[e.to], ch = e.from + '->' + e.to;
+if (!a || !b) return;
+const st = ES[ch] || (!V.directed && ES[e.to + '->' + e.from]) || 'default', k = Math.max(0, tipo.indexOf(st));
+const dx = (b[0] - a[0]) * r, dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1, nx = -dy / m / r, ny = dx / m;
+/* Arestas de ida e volta viram duas curvas, uma para cada lado. */
+const curva = V.directed && V.edges.some((x) => x.from === e.to && x.to === e.from) ? 7 : 0;
+const meio = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q = [meio[0] + nx * curva * 2, meio[1] + ny * curva * 2];
+d[k] += 'M' + a[0] + ' ' + a[1] + 'Q' + q[0] + ' ' + q[1] + ' ' + b[0] + ' ' + b[1];
+if (V.directed) {
+const t = 0.7, u = 1 - t, at = (i) => u * u * a[i] + 2 * t * u * q[i] + t * t * b[i], tg = (i) => u * (q[i] - a[i]) + t * (b[i] - q[i]);
+const cx = at(0), cy = at(1), tx = tg(0) * r, ty = tg(1), tm = Math.hypot(tx, ty) || 1, ux = tx / tm, uy = ty / tm;
+[1, -1].forEach((s) => { d[k === 6 ? 7 : k] += 'M' + cx + ' ' + cy + 'L' + (cx + (-ux * 5 + s * -uy * 3.4) / r) + ' ' + (cy - uy * 5 + s * ux * 3.4); });
+}
+const rot = cap && cap[ch] !== undefined ? (flu[ch] || 0) + '/' + cap[ch] : V.weighted || (cap && e.weight !== undefined) ? e.weight : '';
+if (rot !== '') o.pesos.push({ x: (meio[0] + nx * curva) + '%', y: (meio[1] + ny * curva) + '%', t: rot });
+});
+[K.aresta, K.ci, K.ce, K.am, K.ve, K.ro, K.li].forEach((c, i) => { o['k' + i] = c; });
+d.forEach((x, i) => { o['e' + i] = x; });
+o.grupos = (V.groups || []).map((g) => { const xs = g.ids.map((id) => pos[id][0]), lo = Math.min(...xs), hi = Math.max(...xs); return { x: (lo - 13) + '%', w: (hi - lo + 26) + '%', t: g.label }; });
+const c = { unvisited: [K.cel, K.celFg], start: [K.ce, ink], target: [K.li, ink], frontier: [K.la, ink], current: [K.am, ink], visited: [K.ci, ink], path: [K.ve, ink] };
+const paleta = [K.am, K.ce, K.ve, K.ro, K.li, K.la], NC = V.nodeColors, dist = V.distances || {}, rotulos = V.nodeLabels || {};
+o.nos = V.nodes.map((n) => {
+const st = (V.nodeStates || {})[n.id] || 'unvisited', forte = st === 'current' || st === 'path', cor = NC && NC[n.id] !== undefined && NC[n.id] !== null ? NC[n.id] : -1;
+const s = !NC ? c[st] || c.unvisited : cor >= 0 ? [paleta[cor % 6], ink] : c.unvisited, v = dist[n.id];
+return { t: n.label, x: pos[n.id][0] + '%', y: pos[n.id][1] + '%', yd: 'calc(' + pos[n.id][1] + '% + 7.4cqh)', bg: s[0], fg: s[1], bd: forte ? K.fg : K.borda, bw: forte ? '0.9cqh' : '0.35cqh', d: rotulos[n.id] !== undefined ? rotulos[n.id] : cor >= 0 ? 'cor ' + (cor + 1) : v === undefined ? '' : 'd=' + (v === null ? '∞' : v) };
+});
+const fila = V.frontier || [], cam = V.path || [];
+if (V.frontierLabel) o.info.push({ k: V.frontierLabel + ':', v: fila.length ? fila.join(', ') : 'vazia' });
+if (cam.length) o.info.push({ k: 'Caminho:', v: cam.join(' → ') });
+if (V.summaryBadge) o.info.push({ k: '', v: V.summaryBadge });
+o.leg = [{ c: K.ce, t: 'origem' }, { c: K.am, t: 'atual' }, { c: K.la, t: 'esperando' }, { c: K.ci, t: 'visitado' }, { c: K.li, t: 'destino' }, { c: K.ve, t: 'caminho' }];
+} else {
+const c = { empty: [K.cel, K.celFg, 400], computing: [K.am, ink, 700], dependency: [K.ce, ink, 700], computed: [escuro ? '#4A5A8C' : '#CBD4E8', K.celFg, 600], optimal: [K.ve, ink, 700], covered: [escuro ? '#4B3F75' : '#E3D7FB', K.celFg, 600] };
+const nl = V.rowHeaders.length + 1, nc = V.colHeaders.length, h = 'min(16cqh, ' + (70 / nl) + 'cqh)', fs = 'clamp(11px, min(' + (34 / nl) + 'cqh, ' + (26 / nc) + 'cqw, 5cqh), 40px)';
+o.larg = V.rowHeaders.some((t) => t.length > 4) ? '17cqw' : '7cqw';
+o.linhas = [{ t: '', h, fs, cel: V.colHeaders.map((t) => ({ v: t, bg: 'transparent', fg: K.fraco, fw: 400 })) }].concat(V.cells.map((row, r) => ({ t: V.rowHeaders[r], h, fs, cel: row.map((x) => { const s = c[x.state] || c.empty; return { v: x.value, bg: s[0], fg: s[1], fw: s[2] }; }) })));
+o.info = V.summaryBadge ? [{ k: '', v: V.summaryBadge }] : [];
+o.leg = [{ c: K.am, t: 'calculando' }, { c: K.ce, t: 'consultada' }, { c: c.computed[0], t: 'pronta' }, { c: K.ve, t: 'resposta' }];
+}
+if (V.legend) { const nomes = { amarelo: K.am, rosa: K.ro, lilas: K.li, azul: K.ce, verde: K.ve, laranja: K.la, cinza: K.ci }; o.leg = V.legend.map((x) => ({ c: nomes[x.cor] || K.ci, t: x.texto })); }
+for (let i = 0; i < 8; i++) { o['e' + i] = o['e' + i] || ''; o['k' + i] = o['k' + i] || K.aresta; }
+o.temInfo = o.info.length > 0;
+return o;
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Início</title>
+<script src="./support.js"></script>
+<script src="/_blob/d18a33f067da53612949405b55dce4bd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=Gabarito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2A45E8}a:hover{color:#10182F}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F6FB; color: #10182F; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.5">
+  <dc-import name="Topo" ativo="inicio" hint-size="100%,65px"></dc-import>
+  <main style="max-width: 1760px; margin: 0 auto; padding: 0 clamp(16px, 2.4vw, 48px) 64px; box-sizing: border-box">
+
+    <section style="display: flex; flex-wrap: wrap; align-items: center; gap: 32px clamp(40px, 5vw, 96px); padding: 32px 0">
+      <div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+        <h1 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 800; font-size: clamp(40px, 4.6vw, 84px); line-height: 1.03; letter-spacing: -0.02em; text-wrap: balance">Entenda algoritmos vendo cada passo.</h1>
+        <p style="margin: 0; font-size: 21px; color: #47506B; max-width: 34em; text-wrap: pretty">Avance, volte e pause a execução no seu ritmo. O pseudocódigo acompanha a animação e cada passo vem explicado em português simples.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px">
+          <a href="Aula.dc.html" style="min-height: 54px; padding: 0 26px; box-sizing: border-box; border-radius: 14px; background: #2A45E8; color: #FFFFFF; display: flex; align-items: center; font-weight: 700; text-decoration: none">Começar do zero</a>
+          <a href="Trilhas.dc.html" style="min-height: 54px; padding: 0 22px; box-sizing: border-box; border: 2px solid #10182F; border-radius: 14px; color: #10182F; display: flex; align-items: center; font-weight: 700; text-decoration: none">Ver todas as trilhas</a>
+        </div>
+      </div>
+      <div style="flex: 1.3 1 520px; min-width: 0; border-radius: 28px; overflow: hidden">
+        <dc-import name="Slide" slug="bubble-sort" inicio="4" codigo="{{nao}}" hint-size="100%,480px"></dc-import>
+      </div>
+    </section>
+
+    <sc-if value="{{retorno}}" hint-placeholder-val="{{ true }}">
+      <section style="background: #FFFFFF; border: 1px solid #D8DEEB; border-radius: 24px; padding: 16px 20px 16px 16px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px">
+        <div style="flex: 0 1 200px; min-width: 180px"><dc-import name="Capa" slug="bubble-sort" hint-size="100%,112px"></dc-import></div>
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15">Continue de onde parou: Bubble Sort</h2>
+          <p style="margin: 0; color: #47506B">Etapa 2 de 4, Passo a passo. Falta praticar e ver o custo.</p>
+          <div role="img" aria-label="Duas de quatro etapas iniciadas" style="display: flex; gap: 6px; max-width: 420px"><span style="flex: 1; height: 8px; border-radius: 4px; background: #2A45E8"></span><span style="flex: 1; height: 8px; border-radius: 4px; background: #93A1F3"></span><span style="flex: 1; height: 8px; border-radius: 4px; background: #DFE4F0"></span><span style="flex: 1; height: 8px; border-radius: 4px; background: #DFE4F0"></span></div>
+        </div>
+        <a href="Aula.dc.html" style="min-height: 50px; padding: 0 24px; border-radius: 13px; background: #10182F; color: #FFFFFF; display: flex; align-items: center; font-weight: 700; text-decoration: none">Continuar aula</a>
+      </section>
+    </sc-if>
+
+    <section style="padding: 72px 0 0; display: flex; flex-direction: column; gap: 28px">
+      <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.1">Comece pela disciplina que você está cursando</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 32px clamp(24px, 2.4vw, 48px)">
+        <sc-for list="{{disciplinas}}" as="d" hint-placeholder-count="4">
+          <div style="border-top: 3px solid #10182F; padding-top: 16px; display: flex; flex-direction: column; gap: 10px">
+            <h3 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.2">{{d.nome}}</h3>
+            <p style="margin: 0; color: #47506B">{{d.texto}}</p>
+            <div style="display: flex; flex-direction: column"><sc-for list="{{d.itens}}" as="a" hint-placeholder-count="4"><a href="{{a.href}}" style="min-height: 46px; display: flex; align-items: center; font-weight: 600">{{a.nome}}</a></sc-for></div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="padding: 72px 0 0; display: flex; flex-direction: column; gap: 28px">
+      <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.1">Ou pela pergunta que você quer responder</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(390px, 100%), 1fr)); gap: 28px clamp(20px, 2vw, 40px)">
+        <sc-for list="{{perguntas}}" as="p" hint-placeholder-count="9">
+          <a href="{{p.href}}" style="display: flex; align-items: center; gap: 18px; color: #10182F; text-decoration: none">
+            <span style="flex: 0 0 164px; display: block"><dc-import name="Capa" slug="{{p.slug}}" hint-size="164px,92px"></dc-import></span>
+            <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.15; text-wrap: balance">{{p.pergunta}}</span>
+              <span style="color: #47506B; line-height: 1.35">{{p.texto}}</span>
+            </span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="padding: 72px 0 0; display: flex; flex-wrap: wrap; gap: 28px clamp(40px, 4vw, 80px)">
+      <h2 style="margin: 0; flex: 1 1 280px; min-width: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.1; text-wrap: balance">Toda aula segue quatro etapas</h2>
+      <ol style="margin: 0; padding: 0; list-style: none; flex: 3 1 720px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 28px clamp(20px, 2vw, 40px)">
+        <sc-for list="{{etapas}}" as="e" hint-placeholder-count="4">
+          <li style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 800; font-size: 40px; line-height: 1; color: #2A45E8">{{e.n}}</span><span style="font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 22px">{{e.nome}}</span><span style="color: #47506B">{{e.texto}}</span></li>
+        </sc-for>
+      </ol>
+    </section>
+
+    <div style="margin-top: 80px; display: flex; flex-wrap: wrap; gap: 20px">
+      <section style="flex: 1 1 480px; min-width: 0; background: #10182F; color: #FFFFFF; border-radius: 28px; padding: clamp(28px, 3vw, 56px); box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+        <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.1">Mesma entrada, dois algoritmos</h2>
+        <p style="margin: 0; color: #C9D1E8; font-size: 19px; text-wrap: pretty">Na Arena você escolhe dois algoritmos e vê quem termina com menos operações.</p>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; gap: 12px; font-weight: 600"><span>Bubble Sort</span><span>64 operações</span></span><span style="display: block; height: 24px; border-radius: 4px; background: #FFCB52"></span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; gap: 12px; font-weight: 600"><span>Merge Sort</span><span>40 operações</span></span><span style="display: block; height: 24px; border-radius: 4px; background: #FFCB52; width: 62.5%"></span></div>
+        <a href="Arena.dc.html" style="align-self: flex-start; margin-top: auto; min-height: 52px; padding: 0 24px; border-radius: 13px; background: #FFCB52; color: #10182F; display: flex; align-items: center; font-weight: 700; text-decoration: none">Abrir a Arena</a>
+      </section>
+      <section style="flex: 1 1 480px; min-width: 0; background: #86DDB0; border-radius: 28px; padding: clamp(28px, 3vw, 56px); box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+        <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.1; text-wrap: balance">Dá aula? Leve a animação para o seu slide</h2>
+        <p style="margin: 0; font-size: 19px; text-wrap: pretty">Escolha o algoritmo, o exemplo e o passo inicial. O laboratório entrega um HTML interativo para colar na apresentação, e você avança com o passador.</p>
+        <a href="Professor.dc.html" style="align-self: flex-start; margin-top: auto; min-height: 52px; padding: 0 24px; border-radius: 13px; background: #10182F; color: #FFFFFF; display: flex; align-items: center; font-weight: 700; text-decoration: none">Montar um slide</a>
+      </section>
+    </div>
+  </main>
+  <footer style="max-width: 1760px; margin: 0 auto; padding: 0 clamp(16px, 2.4vw, 48px) 40px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; color: #47506B; font-size: 17px">
+    <span>{{rodape}}</span>
+    <a href="https://github.com/matheusdeuss/laboratorio-de-algoritmos" style="font-weight: 600">Código no GitHub</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"visita":{"editor":"enum","options":["retorno","primeira"],"default":"retorno","section":"Estado"},"conteudo":{"editor":"enum","options":["completo","hoje"],"default":"completo","section":"Conteúdo"},"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+componentDidMount() { if (!window.LabMotor) this.aguarda = setInterval(() => { if (window.LabMotor) { clearInterval(this.aguarda); this.forceUpdate(); } }, 80); }
+componentWillUnmount() { clearInterval(this.aguarda); }
+renderVals() {
+const M = window.LabMotor, hoje = (this.props.conteudo ?? 'completo') === 'hoje', todos = M ? M.catalogo(undefined, hoje) : [];
+const acha = (slugs) => slugs.map((s) => todos.find((m) => m.slug === s)).filter(Boolean).map((m) => ({ nome: m.nome, href: m.href }));
+const capa = { sorting: 'merge-sort', searching: 'binary-search', graphs: 'dijkstra', dp: 'lcs', gulosos: 'selecao-atividades', arvores: 'prim', ordem: 'coloracao-gulosa', fluxo: 'ford-fulkerson', estrutura: 'euler-hamilton' };
+const trilhas = M ? M.trilhas.filter((t) => M.catalogo(t.id, hoje).length > 0) : [];
+return {
+nao: false, retorno: (this.props.visita ?? 'retorno') === 'retorno',
+disciplinas: [
+{ nome: 'Algoritmos e Programação', texto: 'Você já conhece vetor e laço. Isso basta para começar.', itens: acha(['linear-search', 'bubble-sort', 'binary-search', 'jump-search']) },
+{ nome: 'Estruturas de Dados', texto: 'Recursão, pilha, fila e grafos em movimento.', itens: acha(['merge-sort', 'quick-sort', 'bfs', 'dfs']) },
+{ nome: 'Projeto e Análise de Algoritmos', texto: 'Escolhas gulosas, tabelas e comparação de custo.', itens: acha(hoje ? ['dijkstra', 'fibonacci-dp', 'knapsack-01'] : ['maxmin', 'selecao-atividades', 'knapsack-01']).concat([{ nome: 'Análise de custo', href: 'Analise.dc.html' }]) },
+{ nome: 'Algoritmos em Grafos', texto: 'Árvores, caminhos, cores, fluxo e emparelhamento.', itens: acha(hoje ? ['bfs', 'dfs', 'dijkstra'] : ['kruskal', 'ordenacao-topologica', 'edmonds-karp', 'emparelhamento-bipartido']) }
+],
+perguntas: trilhas.map((t) => ({ slug: capa[t.id], pergunta: t.pergunta, texto: t.nome, href: t.href })),
+rodape: 'Laboratório de Algoritmos: ' + todos.length + ' algoritmos em ' + trilhas.length + ' trilhas',
+etapas: [['Ideia', 'Uma comparação do dia a dia e as palavras novas explicadas.'], ['Passo a passo', 'A animação, o pseudocódigo e as variáveis andam juntos.'], ['Sua vez', 'Você prevê o próximo movimento antes do algoritmo.'], ['Custo', 'Conte as operações e entenda o que O(n²) quer dizer.']].map((x, k) => ({ n: k + 1, nome: x[0], texto: x[1] }))
+};
+}
+}
+</script>
+</body>
+</html>

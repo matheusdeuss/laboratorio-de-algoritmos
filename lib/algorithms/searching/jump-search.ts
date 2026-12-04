@@ -140,6 +140,8 @@ export const jumpSearchModule: AlgorithmModule = {
   slug: "jump-search",
   name: "Busca por Saltos (Jump Search)",
   category: "searching",
+  status: "pronto",
+  disciplines: ["fpaa"],
   inputKind: "searching",
   summary:
     "Salta em blocos fixos de tamanho √n sobre um vetor ordenado para encontrar o bloco candidato e executa busca linear apenas dentro dele.",

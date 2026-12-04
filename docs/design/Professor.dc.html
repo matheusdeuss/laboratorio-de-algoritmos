@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Para professores</title>
+<script src="./support.js"></script>
+<script src="/_blob/d18a33f067da53612949405b55dce4bd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=Gabarito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2A45E8}a:hover{color:#10182F}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F6FB; color: #10182F; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.5">
+  <dc-import name="Topo" ativo="professores" hint-size="100%,65px"></dc-import>
+  <main style="max-width: 1760px; margin: 0 auto; padding: 28px clamp(16px, 2.4vw, 48px) 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 48px">
+      <h1 style="margin: 0; flex: 1 1 460px; min-width: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 800; font-size: clamp(34px, 3.2vw, 60px); line-height: 1.06; letter-spacing: -0.02em; text-wrap: balance">Monte um slide interativo</h1>
+      <p style="margin: 0; flex: 1 1 460px; min-width: 0; color: #47506B; font-size: 19px; text-wrap: pretty">Escolha o que a turma vai ver. O slide abaixo já funciona: clique nele e use as setas ou o passador.</p>
+    </div>
+    <dc-import name="Montador" slug="bubble-sort" hint-size="100%,900px"></dc-import>
+
+    <section style="padding-top: 40px; display: flex; flex-wrap: wrap; gap: 28px clamp(40px, 4vw, 80px)">
+      <h2 style="margin: 0; flex: 1 1 280px; min-width: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.1; text-wrap: balance">Três usos em sala</h2>
+      <div style="flex: 3 1 720px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 32px clamp(24px, 2.4vw, 48px)">
+        <div style="border-top: 3px solid #10182F; padding-top: 16px; display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 24px">Demonstrar</h3>
+          <p style="margin: 0; color: #47506B; text-wrap: pretty">A animação ocupa metade do slide. O seu texto fica do outro lado.</p>
+          <a href="ExemploSlide.dc.html" style="min-height: 46px; display: flex; align-items: center; font-weight: 600">Ver slide de exemplo</a>
+        </div>
+        <div style="border-top: 3px solid #10182F; padding-top: 16px; display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 24px">Perguntar</h3>
+          <p style="margin: 0; color: #47506B; text-wrap: pretty">O slide para antes de cada resultado. A turma responde e você revela.</p>
+          <a href="SlideCheio.dc.html" style="min-height: 46px; display: flex; align-items: center; font-weight: 600">Ver slide com pergunta</a>
+        </div>
+        <div style="border-top: 3px solid #10182F; padding-top: 16px; display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 24px">Comparar</h3>
+          <p style="margin: 0; color: #47506B; text-wrap: pretty">Dois algoritmos com a mesma entrada. A turma aposta em quem faz menos operações.</p>
+          <a href="Arena.dc.html" style="min-height: 46px; display: flex; align-items: center; font-weight: 600">Abrir a Arena</a>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding-top: 40px; display: flex; flex-wrap: wrap; gap: 28px clamp(40px, 4vw, 80px)">
+      <h2 style="margin: 0; flex: 1 1 280px; min-width: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.1; text-wrap: balance">Qual formato usar</h2>
+      <dl style="margin: 0; flex: 3 1 720px; min-width: 0; display: flex; flex-direction: column">
+        <sc-for list="{{formatos}}" as="f" hint-placeholder-count="4">
+          <div style="display: flex; flex-wrap: wrap; gap: 4px 32px; padding: 14px 0; border-top: 1px solid #C4CDE0"><dt style="flex: 1 1 260px; font-weight: 700">{{f.onde}}</dt><dd style="margin: 0; flex: 2 1 380px; color: #47506B">{{f.como}}</dd></div>
+        </sc-for>
+      </dl>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+renderVals() {
+return { formatos: [['reveal.js, Slidev ou Quarto', 'Código para slide HTML. A animação roda dentro do slide.'], ['PowerPoint ou Google Slides', 'Link em um botão. A animação abre em tela cheia no navegador.'], ['Sala sem internet', 'Arquivo HTML único, aberto direto do computador.'], ['Apostila ou prova', 'Imagem do passo escolhido.']].map((x) => ({ onde: x[0], como: x[1] })) };
+}
+}
+</script>
+</body>
+</html>

@@ -349,6 +349,8 @@ export const mergeSortModule: AlgorithmModule = {
   slug: "merge-sort",
   name: "Merge Sort",
   category: "sorting",
+  status: "pronto",
+  disciplines: ["fpaa"],
   inputKind: "sorting",
   summary:
     "Divide recursivamente o vetor ao meio até subvetores unitários e intercala pares ordenados em tempo linear por nível, garantindo O(n log n) em todos os casos.",

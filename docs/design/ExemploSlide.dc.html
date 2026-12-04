@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Slide de exemplo: metade</title>
+<script src="./support.js"></script>
+<script src="/_blob/d18a33f067da53612949405b55dce4bd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=Gabarito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; overflow: hidden; background: #FFFFFF; color: #10182F; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif; display: flex; box-sizing: border-box; max-width: none; max-height: none; flex-grow: 0; flex-shrink: 0; flex-basis: auto; position: relative">
+  <div style="flex: 1 1 0; min-width: 0; padding: 96px 88px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 48px; position: absolute; left: 0px; top: 0px; width: 960px; height: 1080px; max-width: none; max-height: none; min-height: 0">
+    <h1 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 800; font-size: 88px; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance">Busca binária descarta metade por olhada</h1>
+    <ul style="margin: 0; padding-left: 40px; display: flex; flex-direction: column; gap: 24px; font-size: 40px; line-height: 1.35">
+      <li>O vetor precisa estar ordenado</li>
+      <li>Compare o alvo com o elemento do meio</li>
+      <li>Jogue fora a metade onde ele não pode estar</li>
+    </ul>
+    <p style="margin: 0; font-size: 40px; line-height: 1.35; font-weight: 700; text-wrap: pretty">Quantas olhadas bastam para 1.000 itens?</p>
+  </div>
+  
+</div>
+<div style="flex: 0 0 960px; position: absolute; left: 938px; top: 4px; font-family: &quot;Atkinson Hyperlegible Next&quot;, &quot;Segoe UI&quot;, sans-serif; color: rgb(16, 24, 47)"><dc-import name="Slide" slug="binary-search" formato="metade" inicio="1" perguntar="{{sim}}" hint-size="960px,1080px"></dc-import></div></x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() { return { sim: true }; }
+}
+</script>
+</body>
+</html>

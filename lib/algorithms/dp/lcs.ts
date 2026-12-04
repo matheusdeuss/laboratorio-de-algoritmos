@@ -67,6 +67,8 @@ export const lcsModule: AlgorithmModule = {
   slug: "lcs",
   name: "Maior Subsequência Comum (LCS)",
   category: "dp",
+  status: "pronto",
+  disciplines: ["fpaa"],
   inputKind: "dp-lcs",
   summary:
     "Encontra a maior subsequência presente simultaneamente em duas sequências A e B (sem exigir contiguidade) via tabela (m + 1) × (n + 1) e reconstrução reversa.",
