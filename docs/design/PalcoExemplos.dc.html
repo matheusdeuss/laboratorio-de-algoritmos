@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estados novos do palco</title>
+<script src="./support.js"></script>
+<script src="/_blob/d18a33f067da53612949405b55dce4bd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=Gabarito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F4F6FB; color: #10182F; padding: 40px; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.45; display: flex; flex-direction: column; gap: 28px">
+  <h1 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 800; font-size: 44px; line-height: 1.06">Estados novos do palco</h1>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(560px, 100%), 1fr)); gap: 32px">
+    <sc-for list="{{exemplos}}" as="x" hint-placeholder-count="4">
+      <section style="min-width: 0; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15">{{x.nome}}</h2>
+        <div style="background: #10182F; border-radius: 24px; padding: 20px; box-sizing: border-box"><dc-import name="Palco" visual="{{x.visual}}" tema="escuro" alt="340px" hint-size="100%,340px"></dc-import></div>
+        <p style="margin: 0; text-wrap: pretty">{{x.texto}}</p>
+        <p style="margin: 0; font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-size: 16px; color: #47506B">{{x.campos}}</p>
+      </section>
+    </sc-for>
+  </div>
+  <section style="display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15">Lado a lado</h2>
+    <div style="background: #10182F; border-radius: 24px; padding: 20px; box-sizing: border-box"><dc-import name="PalcoDuplo" tema="escuro" alt="380px" hint-size="100%,380px"></dc-import></div>
+    <p style="margin: 0; text-wrap: pretty">O mesmo grafo com duas ordens corretas. Kahn dá A, B, C, E, D. A busca em profundidade dá B, E, A, C, D.</p>
+    <p style="margin: 0; font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-size: 16px; color: #47506B">kind 'duplo', esquerda {rotulo, visual}, direita {rotulo, visual}</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1840}}'>
+class Component extends DCLogic {
+renderVals() {
+const N = (id, x, y, label) => ({ id, label: label || id, x, y }), E = (from, to, weight) => ({ from, to, weight });
+const bip = [['P1', 'D1'], ['P1', 'D2'], ['P2', 'D1'], ['P3', 'D2'], ['P3', 'D3']];
+/* Custos [4 2 8], [4 3 7], [3 1 6] já reduzidos por linha e por coluna. */
+const matriz = [[1, 0, 2], [0, 0, 0], [1, 0, 1]];
+return { exemplos: [
+{ nome: 'Rede de fluxo', texto: 'Cada aresta mostra fluxo e capacidade. O caminho s, a, b, t ainda aceita mais 2 unidades. A aresta tracejada é a volta residual.', campos: "capacities, flows, edgeStates: 'saturated' e 'residual'", visual: {
+kind: 'graph', directed: true, weighted: false,
+nodes: [N('s', 10, 50), N('a', 46, 18), N('b', 46, 82), N('t', 90, 50)],
+edges: [E('s', 'a'), E('s', 'b'), E('a', 'b'), E('a', 't'), E('b', 't'), E('b', 's', 7)],
+capacities: { 's->a': 10, 's->b': 8, 'a->b': 3, 'a->t': 6, 'b->t': 9 }, flows: { 's->a': 6, 's->b': 7, 'a->t': 6, 'b->t': 7 },
+edgeStates: { 's->a': 'active', 'a->b': 'active', 'b->t': 'active', 'a->t': 'saturated', 'b->s': 'residual' },
+nodeStates: { s: 'start', t: 'target' }, path: ['s', 'a', 'b', 't'], summaryBadge: 'Fluxo 13, gargalo 2',
+legend: [{ cor: 'amarelo', texto: 'caminho aumentante' }, { cor: 'rosa', texto: 'aresta cheia' }, { cor: 'lilas', texto: 'residual' }] } },
+{ nome: 'Cores nos vértices', texto: 'O vértice E tem vizinhos com as cores 1 e 2. Por isso recebe a cor 3. O vértice F ainda espera.', campos: 'nodeColors (número da cor, começando em 0)', visual: {
+kind: 'graph', directed: false,
+nodes: [N('A', 50, 14), N('B', 84, 40), N('C', 72, 82), N('D', 28, 82), N('E', 16, 40), N('F', 50, 50)],
+edges: [E('A', 'B'), E('B', 'C'), E('C', 'D'), E('D', 'E'), E('E', 'A'), E('A', 'F'), E('C', 'F')],
+edgeStates: { 'E->A': 'active', 'D->E': 'active' }, nodeStates: { E: 'current' }, nodeColors: { A: 0, B: 1, C: 0, D: 1, E: 2 }, frontierLabel: 'Faltam', frontier: ['F'],
+legend: [{ cor: 'amarelo', texto: 'cor 1 ou aresta em exame' }, { cor: 'azul', texto: 'cor 2' }, { cor: 'verde', texto: 'cor 3' }] } },
+{ nome: 'Grafo bipartido', texto: 'P1 e P3 já têm par. P2 só conhece D1. O caminho P2, D1, P1, D2 troca o par de P1 e libera D1.', campos: 'groups [{label, ids}]', visual: {
+kind: 'graph', directed: false,
+nodes: [1, 2, 3].map((i) => N('P' + i, 26, i * 28)).concat([1, 2, 3].map((i) => N('D' + i, 74, i * 28))),
+edges: bip.map((e) => E(e[0], e[1])), groups: [{ label: 'Professores', ids: ['P1', 'P2', 'P3'] }, { label: 'Disciplinas', ids: ['D1', 'D2', 'D3'] }],
+edgeStates: { 'P1->D1': 'path', 'P3->D3': 'path', 'P2->D1': 'active', 'P1->D2': 'active' }, nodeStates: { P2: 'current' }, summaryBadge: '2 pares, 1 caminho aumentante',
+legend: [{ cor: 'verde', texto: 'par formado' }, { cor: 'amarelo', texto: 'aresta do caminho aumentante' }] } },
+{ nome: 'Matriz do método húngaro', texto: 'A linha B e a coluna 2 cobrem todos os zeros. São 2 linhas para 3 tarefas, então falta um ajuste: o menor valor livre é 1.', campos: "dp-table, estado novo 'covered'", visual: {
+kind: 'dp-table', rowHeaders: ['A', 'B', 'C'], colHeaders: ['1', '2', '3'],
+cells: matriz.map((l, r) => l.map((v, c) => ({ value: String(v), state: r === 1 || c === 1 ? 'covered' : v === 1 ? 'computing' : 'computed' }))),
+summaryBadge: '2 coberturas, menor valor livre 1', legend: [{ cor: 'lilas', texto: 'linha ou coluna coberta' }, { cor: 'amarelo', texto: 'menor valor livre' }, { cor: 'cinza', texto: 'livre' }] } }
+] };
+}
+}
+</script>
+</body>
+</html>

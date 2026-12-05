@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Trilhas</title>
+<script src="./support.js"></script>
+<script src="/_blob/d18a33f067da53612949405b55dce4bd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=Gabarito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2A45E8}a:hover{color:#10182F}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F6FB; color: #10182F; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.5">
+  <dc-import name="Topo" ativo="trilhas" hint-size="100%,65px"></dc-import>
+  <main style="max-width: 1760px; margin: 0 auto; padding: 36px clamp(16px, 2.4vw, 48px) 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 800; font-size: clamp(38px, 3.6vw, 64px); line-height: 1.06; letter-spacing: -0.02em">Trilhas</h1>
+      <p style="margin: 0; font-size: 19px; color: #47506B; max-width: 44em; text-wrap: pretty">{{conta}} Em cada uma, o primeiro é o mais simples e prepara você para os próximos.</p>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 20px">
+      <div role="group" aria-label="Filtrar por disciplina" style="flex: 1 1 520px; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{filtros}}" as="f" hint-placeholder-count="3"><button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="min-height: 48px; padding: 0 18px; border-radius: 13px; border: 2px solid {{f.bd}}; background: {{f.bg}}; color: {{f.fg}}; font-family: inherit; font-size: 17px; font-weight: 600; cursor: pointer">{{f.nome}}</button></sc-for>
+      </div>
+      <label style="flex: 0 1 260px; min-width: 200px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">
+        Trilha
+        <select value="{{cat}}" onChange="{{mCat}}" style="min-height: 48px; padding: 0 14px; box-sizing: border-box; border: 2px solid #8390B0; border-radius: 13px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 17px"><sc-for list="{{opTrilha}}" as="x" hint-placeholder-count="10"><option value="{{x.id}}">{{x.nome}}</option></sc-for></select>
+      </label>
+      <label style="flex: 0 1 280px; min-width: 200px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">
+        Buscar algoritmo
+        <input type="search" value="{{q}}" onChange="{{busca}}" placeholder="Ex.: menor caminho" style="min-height: 48px; padding: 0 14px; box-sizing: border-box; border: 2px solid #8390B0; border-radius: 13px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 17px">
+      </label>
+    </div>
+    <sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 1px solid #D8DEEB; border-radius: 24px; padding: 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px">
+        <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 28px">Nenhum algoritmo neste filtro</h2>
+        <p style="margin: 0; color: #47506B">Tente uma palavra mais curta, como "busca" ou "grafo", ou limpe o filtro.</p>
+        <button type="button" onClick="{{limpa}}" style="min-height: 48px; padding: 0 20px; border: 0; border-radius: 13px; background: #2A45E8; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">Limpar filtro</button>
+      </div>
+    </sc-if>
+    <sc-for list="{{secoes}}" as="s" hint-placeholder-count="9">
+      <section style="border-top: 3px solid #10182F; padding-top: 24px; display: flex; flex-wrap: wrap; gap: 24px clamp(32px, 3vw, 64px)">
+        <div style="flex: 1 0 250px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+          <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.12">{{s.nome}}</h2>
+          <p style="margin: 0; color: #47506B; font-size: 19px">{{s.pergunta}}</p>
+          <a href="{{s.href}}" style="min-height: 46px; display: flex; align-items: center; font-weight: 600">Ver a trilha</a>
+        </div>
+        <div style="flex: 99 1 760px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 28px clamp(18px, 1.8vw, 36px)">
+          <sc-for list="{{s.itens}}" as="it" hint-placeholder-count="3">
+            <a href="{{it.href}}" style="display: flex; flex-direction: column; gap: 10px; color: #10182F; text-decoration: none">
+              <dc-import name="Capa" slug="{{it.slug}}" hint-size="100%,190px"></dc-import>
+              <span style="font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 23px; line-height: 1.15">{{it.nome}}</span>
+              <span style="color: #47506B; text-wrap: pretty">{{it.texto}}</span>
+              <span style="display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 16px"><span style="font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-weight: 600">{{it.custo}}</span><span style="color: #47506B">{{it.pior}}</span></span>
+            </a>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"conteudo":{"editor":"enum","options":["completo","hoje"],"default":"completo","section":"Conteúdo"},"$preview":{"width":1440,"height":4200}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { cat: '', disc: '', q: '' };
+}
+componentDidMount() { if (!window.LabMotor) this.aguarda = setInterval(() => { if (window.LabMotor) { clearInterval(this.aguarda); this.forceUpdate(); } }, 80); }
+componentWillUnmount() { clearInterval(this.aguarda); }
+renderVals() {
+const M = window.LabMotor, st = this.state;
+const plain = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const q = plain(st.q.trim());
+const hoje = (this.props.conteudo ?? 'completo') === 'hoje', trilhas = M ? M.trilhas.filter((t) => M.catalogo(t.id, hoje).length > 0) : [];
+const secoes = trilhas.filter((t) => !st.cat || t.id === st.cat).map((t) => ({
+nome: t.nome, pergunta: t.pergunta, href: t.href,
+itens: M.catalogo(t.id, hoje).filter((m) => (!st.disc || m.disciplinas.includes(st.disc)) && (!q || plain(m.nome + ' ' + m.slug + ' ' + m.texto + ' ' + t.nome + (['bfs', 'dijkstra', 'bellman-ford', 'floyd-warshall'].includes(m.slug) ? ' menor caminho' : '')).includes(q))).map((m) => ({ slug: m.slug, nome: m.nome, texto: m.texto, custo: m.custo, pior: m.custo ? 'no pior caso' : '', href: m.href }))
+})).filter((s) => s.itens.length > 0);
+return {
+q: st.q, cat: st.cat, secoes, vazio: !!M && secoes.length === 0, busca: (e) => this.setState({ q: e.target.value }), mCat: (e) => this.setState({ cat: e.target.value }), limpa: () => this.setState({ q: '', cat: '', disc: '' }),
+conta: M ? M.catalogo(undefined, hoje).length + ' algoritmos em ' + trilhas.length + ' trilhas.' : '',
+opTrilha: [{ id: '', nome: 'Todas' }].concat(trilhas.map((t) => ({ id: t.id, nome: t.nome }))),
+filtros: [{ id: '', nome: 'Todas as disciplinas' }].concat(M ? M.disciplinas : []).map((x) => { const on = st.disc === x.id; return { nome: x.nome, on, bg: on ? '#10182F' : '#FFFFFF', fg: on ? '#FFFFFF' : '#10182F', bd: on ? '#10182F' : '#D8DEEB', pick: () => this.setState({ disc: x.id }) }; })
+};
+}
+}
+</script>
+</body>
+</html>

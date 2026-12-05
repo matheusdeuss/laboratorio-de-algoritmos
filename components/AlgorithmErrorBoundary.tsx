@@ -33,7 +33,7 @@ export class AlgorithmErrorBoundary extends React.Component<Props, State> {
   override render(): React.ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="card" role="alert">
+        <div className="alerta-erro" role="alert">
           <h3 style={{ marginTop: 0 }}>
             Módulo isolado: {this.props.moduleName}
           </h3>
@@ -43,7 +43,7 @@ export class AlgorithmErrorBoundary extends React.Component<Props, State> {
           </p>
           <button
             type="button"
-            className="secondary-btn"
+            className="botao-contorno"
             onClick={this.handleReset}
           >
             Tentar recarregar módulo

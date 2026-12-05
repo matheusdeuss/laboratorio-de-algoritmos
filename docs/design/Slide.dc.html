@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Slide interativo</title>
+<script src="./support.js"></script>
+<script src="/_blob/d18a33f067da53612949405b55dce4bd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=Gabarito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section tabIndex="0" onKeyDown="{{tecla}}" aria-label="Slide interativo. Setas ou Page Down avançam, R reinicia." style="container-type: inline-size; width: 100%; aspect-ratio: {{razao}}; box-sizing: border-box; background: {{bg}}; color: {{fg}}; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif; line-height: 1.35; overflow: hidden">
+  <sc-if value="{{pronto}}" hint-placeholder-val="{{ true }}">
+    <div style="width: 100cqw; height: {{altura}}; box-sizing: border-box; padding: {{pad}}; display: flex; flex-direction: column; gap: {{gap}}">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 2cqw">
+        <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: {{fTit}}; line-height: 1.1">{{nome}}</h2>
+        <span style="font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-size: {{fMin}}; color: {{fraco}}; white-space: nowrap">passo {{passo}} de {{total}}</span>
+      </div>
+      <div style="flex: 1 1 0; min-height: 0; display: flex; gap: 2.4cqw">
+        <div style="flex: 1 1 0; min-width: 0">
+          <sc-if value="{{umPalco}}" hint-placeholder-val="{{ true }}"><dc-import name="Palco" visual="{{visual}}" tema="{{tema}}" alt="{{alt}}" hint-size="100%,100%"></dc-import></sc-if>
+          <sc-if value="{{doisPalcos}}" hint-placeholder-val="{{ false }}"><dc-import name="PalcoDuplo" visual="{{visual}}" tema="{{tema}}" alt="{{alt}}" empilha="{{semEmpilhar}}" hint-size="100%,100%"></dc-import></sc-if>
+        </div>
+        <sc-if value="{{codigo}}" hint-placeholder-val="{{ true }}">
+          <ol style="flex: 0 0 33cqw; min-width: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; justify-content: center; font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-size: {{fCod}}; line-height: 1.3">
+            <sc-for list="{{linhas}}" as="l" hint-placeholder-count="10">
+              <li aria-current="{{l.cur}}" style="padding: 0.42cqw 1cqw; border-radius: 0.7cqw; background: {{l.bg}}; color: {{l.fg}}; font-weight: {{l.fw}}; white-space: pre-wrap">{{l.t}}</li>
+            </sc-for>
+          </ol>
+        </sc-if>
+      </div>
+      <sc-if value="{{mostraTexto}}" hint-placeholder-val="{{ true }}">
+        <p aria-live="polite" style="margin: 0; min-height: {{altTexto}}; padding: {{padTexto}}; box-sizing: border-box; border-radius: 1.4cqw; background: {{bgTexto}}; color: {{fgTexto}}; font-size: {{fTexto}}; font-weight: {{pesoTexto}}; display: flex; align-items: center; text-wrap: pretty">{{texto}}</p>
+      </sc-if>
+      <sc-if value="{{controles}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; gap: 1cqw">
+          <button type="button" onClick="{{volta}}" style="min-height: {{altBt}}; padding: 0 1.8cqw; border: 2px solid {{borda}}; border-radius: 1.1cqw; background: transparent; color: {{fg}}; font-family: inherit; font-size: {{fMin}}; font-weight: 600; cursor: pointer">Anterior</button>
+          <button type="button" onClick="{{prox}}" style="min-height: {{altBt}}; padding: 0 2.6cqw; border: 2px solid {{destaque}}; border-radius: 1.1cqw; background: {{destaque}}; color: {{fgDestaque}}; font-family: inherit; font-size: {{fMin}}; font-weight: 700; cursor: pointer">{{rotProx}}</button>
+          <button type="button" onClick="{{toca}}" style="min-height: {{altBt}}; padding: 0 1.8cqw; border: 2px solid {{borda}}; border-radius: 1.1cqw; background: transparent; color: {{fg}}; font-family: inherit; font-size: {{fMin}}; font-weight: 600; cursor: pointer">{{rotulo}}</button>
+          <button type="button" onClick="{{zera}}" style="min-height: {{altBt}}; padding: 0 1.8cqw; border: 2px solid {{borda}}; border-radius: 1.1cqw; background: transparent; color: {{fg}}; font-family: inherit; font-size: {{fMin}}; font-weight: 600; cursor: pointer">Reiniciar</button>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{esperando}}" hint-placeholder-val="{{ false }}">
+    <p style="margin: 0; padding: 4cqw; font-size: 2.4cqw">Carregando o algoritmo.</p>
+  </sc-if>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"slug":{"editor":"enum","options":["bubble-sort","merge-sort","quick-sort","linear-search","binary-search","jump-search","bfs","dfs","dijkstra","fibonacci-dp","knapsack-01","lcs"],"default":"bubble-sort","section":"Conteúdo"},"preset":{"editor":"int","default":0,"min":0,"max":3,"section":"Conteúdo"},"entrada":{"editor":null},"inicio":{"editor":"int","default":2,"min":0,"max":80,"section":"Conteúdo"},"tema":{"editor":"enum","options":["escuro","claro"],"default":"escuro","section":"Aparência"},"formato":{"editor":"enum","options":["inteiro","metade"],"default":"inteiro","section":"Aparência"},"codigo":{"editor":"boolean","default":true,"section":"Mostrar"},"narracao":{"editor":"boolean","default":true,"section":"Mostrar"},"controles":{"editor":"boolean","default":true,"section":"Mostrar"},"perguntar":{"editor":"boolean","default":false,"section":"Mostrar"},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { n: 0, on: false };
+this.i = 0;
+this.espera = false;
+this.chave = '';
+}
+componentDidMount() { if (!window.LabMotor) this.aguarda = setInterval(() => { if (window.LabMotor) { clearInterval(this.aguarda); this.forceUpdate(); } }, 80); }
+componentWillUnmount() { clearInterval(this.aguarda); this.stop(); }
+stop() { clearInterval(this.timer); this.timer = null; }
+redesenha() { this.setState({ n: this.state.n + 1 }); }
+prepara() {
+const M = window.LabMotor, slug = this.props.slug ?? 'bubble-sort', mod = M.get(slug);
+const p = Math.max(0, Math.min(mod.presets.length - 1, Number(this.props.preset ?? 0)));
+const entrada = this.props.entrada || mod.presets[p].input;
+const k = slug + JSON.stringify(entrada) + (this.props.inicio ?? 2);
+if (k === this.chave) return;
+this.chave = k; this.mod = mod; this.slug = slug;
+this.r = M.exec(slug, entrada);
+this.i = Math.max(0, Math.min(this.r.steps.length - 1, Number(this.props.inicio ?? 2)));
+this.espera = false;
+}
+decide(i) { const S = this.r.steps; return i + 1 < S.length && S[i].metrics.comparisons > (i > 0 ? S[i - 1].metrics.comparisons : 0); }
+avanca() {
+const S = this.r.steps;
+if ((this.props.perguntar ?? false) && !this.espera && this.decide(this.i)) this.espera = true;
+else { this.espera = false; this.i = Math.min(S.length - 1, this.i + 1); }
+this.redesenha();
+}
+renderVals() {
+const escuro = (this.props.tema ?? 'escuro') === 'escuro', meio = (this.props.formato ?? 'inteiro') === 'metade', k = meio ? 1.95 : 1;
+const o = { razao: meio ? '8 / 9' : '16 / 9', altura: meio ? '112.5cqw' : '56.25cqw', bg: escuro ? '#10182F' : '#FFFFFF', fg: escuro ? '#FFFFFF' : '#10182F', fraco: escuro ? '#C9D1E8' : '#47506B', borda: escuro ? '#6C7AA3' : '#8390B0', destaque: escuro ? '#FFCB52' : '#2A45E8', fgDestaque: escuro ? '#10182F' : '#FFFFFF', tema: escuro ? 'escuro' : 'claro', pronto: !!window.LabMotor, esperando: !window.LabMotor, tecla: () => {} };
+if (!window.LabMotor) return o;
+this.prepara();
+const S = this.r.steps, s = S[this.i], last = S.length - 1, fim = this.i === last;
+const narr = this.props.narracao ?? true, ctl = this.props.controles ?? true, cod = (this.props.codigo ?? true) && !meio;
+const texto = this.espera || narr;
+const vai = (n) => { this.stop(); this.espera = false; this.i = Math.max(0, Math.min(last, n)); this.setState({ n: this.state.n + 1, on: false }); };
+const prox = () => { this.stop(); if (this.state.on) this.setState({ on: false }); if (fim) vai(0); else this.avanca(); };
+const volta = () => { if (this.espera) { this.espera = false; this.redesenha(); } else vai(this.i - 1); };
+const alt = meio ? 60 + (texto ? 0 : 16) + (ctl ? 0 : 12) : 31 + (texto ? 0 : 6.6) + (ctl ? 0 : 5.4);
+return Object.assign(o, {
+nome: window.LabMotor.nome(this.slug), passo: this.i + 1, total: S.length, visual: s.visual, umPalco: s.visual.kind !== 'duplo', doisPalcos: s.visual.kind === 'duplo', semEmpilhar: false, alt: alt + 'cqw',
+pad: (2.4 * k) + 'cqw ' + (2.8 * k) + 'cqw', gap: (1.2 * k) + 'cqw', fTit: (2.9 * k) + 'cqw', fMin: (1.35 * k) + 'cqw', fTexto: (1.8 * k) + 'cqw', fCod: Math.min(1.35, 15.5 / this.mod.pseudocode.length) + 'cqw', altBt: (3.8 * k) + 'cqw', altTexto: (5.6 * k) + 'cqw',
+codigo: cod, controles: ctl, mostraTexto: texto,
+linhas: this.mod.pseudocode.map((t, n) => { const on = s.activeLine === n + 1; return { t, cur: on ? 'step' : undefined, bg: on ? (escuro ? '#FFCB52' : '#2A45E8') : 'transparent', fg: on ? (escuro ? '#10182F' : '#FFFFFF') : (escuro ? '#FFFFFF' : '#10182F'), fw: on ? 600 : 400 }; }),
+texto: this.espera ? 'Turma: o que acontece agora?' : fim ? s.narration + ' ' + window.LabMotor.resumo(this.r.outcome) : s.narration,
+bgTexto: this.espera ? '#FFCB52' : 'transparent', fgTexto: this.espera ? '#10182F' : o.fg, pesoTexto: this.espera ? 700 : 400, padTexto: this.espera ? '0 ' + (1.6 * k) + 'cqw' : '0',
+rotProx: this.espera ? 'Mostrar resposta' : fim ? 'Começar de novo' : 'Avançar', rotulo: this.state.on ? 'Pausar' : 'Reproduzir',
+prox, volta, zera: () => vai(0),
+toca: () => {
+if (this.state.on) { this.stop(); this.setState({ on: false }); return; }
+if (fim) this.i = 0;
+this.setState({ on: true });
+this.timer = setInterval(() => { if (this.i >= this.r.steps.length - 1 || this.espera) { this.stop(); this.setState({ on: false }); } else this.avanca(); }, 900);
+},
+tecla: (e) => {
+const bt = e.target && e.target.tagName === 'BUTTON';
+if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !bt)) { e.preventDefault(); prox(); }
+else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); volta(); }
+else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); vai(0); }
+}
+});
+}
+}
+</script>
+</body>
+</html>

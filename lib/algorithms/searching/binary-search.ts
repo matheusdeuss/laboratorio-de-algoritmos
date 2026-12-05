@@ -134,6 +134,8 @@ export const binarySearchModule: AlgorithmModule = {
   slug: "binary-search",
   name: "Busca Binária",
   category: "searching",
+  status: "pronto",
+  disciplines: ["fpaa"],
   inputKind: "searching",
   summary:
     "Explora a ordenação do vetor inspecionando o elemento central da janela ativa e descartando metade dos candidatos a cada passo.",

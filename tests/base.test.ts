@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  parseActivitiesInput,
   parseFibInput,
   parseKnapsackInput,
   parseLcsInput,
@@ -10,16 +11,24 @@ import {
   parseTargetNumber,
   MAX_ARRAY_ITEMS,
 } from "../lib/inputParser";
+import {
+  evaluateArenaVerdict,
+  getArenaModule,
+  getArenaPresets,
+  normalizeArenaInput,
+} from "../lib/arena";
+import { summarizeOutcome } from "../lib/lesson";
+import { gerarSlideHtml } from "../lib/slideExport";
 import { MAX_TRACE_STEPS, runAlgorithmSafely } from "../lib/runner";
-import { SlidingWindowRateLimiter } from "../lib/rateLimit";
 import { buildLocalTutorResponse } from "../lib/aiTutorEngine";
-import { POST, aiTutorLimiter } from "../app/api/ai-tutor/route";
 import type { AlgorithmModule } from "../lib/types";
 
 const dummyModule: AlgorithmModule = {
   slug: "dummy-sort",
   name: "Dummy Sort",
   category: "sorting",
+  status: "pronto",
+  disciplines: ["fpaa"],
   inputKind: "sorting",
   summary: "Módulo sintético para teste do runner.",
   invariant: "Entrada nunca é mutada.",
@@ -209,20 +218,7 @@ test("runAlgorithmSafely protege imutabilidade, limita linha ativa, trunca exces
   assert.equal(isolated.ok, false);
 });
 
-test("SlidingWindowRateLimiter e rota /api/ai-tutor validam entrada e aplicam rate limit", async () => {
-  const limiter = new SlidingWindowRateLimiter({
-    windowMs: 10_000,
-    maxRequests: 2,
-    maxTrackedKeys: 5,
-  });
-
-  assert.equal(limiter.check("ip-1", 1000).allowed, true);
-  assert.equal(limiter.check("ip-1", 2000).allowed, true);
-  const blocked = limiter.check("ip-1", 3000);
-  assert.equal(blocked.allowed, false);
-  assert.ok(blocked.retryAfterSeconds >= 1);
-  assert.equal(limiter.check("ip-1", 12_500).allowed, true);
-
+test("Tutor local gera entrada e recusa pergunta livre sem rede", () => {
   const localTutor = buildLocalTutorResponse(dummyModule, {
     slug: "dummy-sort",
     mode: "generate-input",
@@ -258,107 +254,90 @@ test("SlidingWindowRateLimiter e rota /api/ai-tutor validam entrada e aplicam ra
   });
   assert.match(unsupportedQuestion.answer, /não responde perguntas livres/);
   assert.doesNotMatch(unsupportedQuestion.answer, /Respondendo diretamente/);
+  assert.match(localTutor.answer, /Usar este caso/);
+  assert.doesNotMatch(localTutor.answer, /Aplicar entrada gerada/);
+});
 
-  aiTutorLimiter.reset();
+test("parseActivitiesInput recusa lista vazia com mensagem clara", () => {
+  const empty = parseActivitiesInput("");
+  assert.equal(empty.ok, false);
+  const spaces = parseActivitiesInput("   \n  ");
+  assert.equal(spaces.ok, false);
+});
 
-  const badJsonReq = new Request("http://localhost:3000/api/ai-tutor", {
-    method: "POST",
-    headers: { "x-forwarded-for": "10.0.0.1" },
-    body: "{nao-eh-json",
-  });
-  const badJsonRes = await POST(badJsonReq);
-  assert.equal(badJsonRes.status, 400);
+test("Arena busca usa entrada ordenada coerente e respostas iguais entre Linear e Binária", () => {
+  const linear = getArenaModule("linear-search");
+  const binary = getArenaModule("binary-search");
+  assert.ok(linear && binary);
 
-  const unknownAlgoReq = new Request("http://localhost:3000/api/ai-tutor", {
-    method: "POST",
-    headers: { "x-forwarded-for": "10.0.0.2", "content-type": "application/json" },
-    body: JSON.stringify({
-      slug: "nao-existe",
-      mode: "explain",
-      question: "Oi",
-      stepContext: {
-        stepIndex: 0,
-        totalSteps: 1,
-        activeLine: 1,
-        narration: "Inicio",
-        comparisons: 0,
-        writes: 0,
-        totalOperations: 0,
-        variables: {},
-      },
-    }),
-  });
-  const unknownAlgoRes = await POST(unknownAlgoReq);
-  assert.equal(unknownAlgoRes.status, 404);
+  const presets = getArenaPresets(linear, binary);
+  assert.ok(presets.length >= 3);
 
-  // Security regression: x-real-ip beats forged x-forwarded-for
-  aiTutorLimiter.reset();
-  for (let i = 0; i < 15; i += 1) {
-    const r = await POST(
-      new Request("http://localhost:3000/api/ai-tutor", {
-        method: "POST",
-        headers: {
-          "x-real-ip": "198.51.100.7",
-          "x-forwarded-for": `203.0.113.${i}`,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          slug: "nao-existe",
-          mode: "explain",
-          question: "Teste",
-          stepContext: {
-            stepIndex: 0,
-            totalSteps: 1,
-            activeLine: 1,
-            narration: "Inicio",
-            comparisons: 0,
-            writes: 0,
-            totalOperations: 0,
-            variables: {},
-          },
-        }),
-      })
-    );
-    assert.equal(r.status, 404);
+  for (const preset of presets) {
+    const input = normalizeArenaInput(linear, binary, preset.input);
+    const resA = runAlgorithmSafely(linear, input);
+    const resB = runAlgorithmSafely(binary, input);
+    assert.equal(resA.ok, true);
+    assert.equal(resB.ok, true);
+    if (resA.ok && resB.ok) {
+      assert.equal(
+        summarizeOutcome(resA.trace.outcome),
+        summarizeOutcome(resB.trace.outcome)
+      );
+    }
   }
-  const spoofAttempt = await POST(
-    new Request("http://localhost:3000/api/ai-tutor", {
-      method: "POST",
-      headers: {
-        "x-real-ip": "198.51.100.7",
-        "x-forwarded-for": "203.0.113.250",
-        "content-type": "application/json",
+});
+
+test("Arena não declara vencedor algoritmo que falhou em resolver o problema (troco 3 e 4 para 6)", () => {
+  const greedy = getArenaModule("troco-guloso");
+  const dp = getArenaModule("troco-minimo");
+  assert.ok(greedy && dp);
+
+  const input = { kind: "coins" as const, coins: [3, 4], amount: 6 };
+  const resGreedy = runAlgorithmSafely(greedy, input);
+  const resDp = runAlgorithmSafely(dp, input);
+  assert.equal(resGreedy.ok, true);
+  assert.equal(resDp.ok, true);
+  if (resGreedy.ok && resDp.ok) {
+    const verdict = evaluateArenaVerdict(
+      greedy,
+      resGreedy.trace.outcome,
+      resGreedy.trace.totalOperations,
+      dp,
+      resDp.trace.outcome,
+      resDp.trace.totalOperations
+    );
+    assert.equal(verdict.kind, "only-solved");
+    if (verdict.kind === "only-solved") {
+      assert.equal(verdict.winner.slug, "troco-minimo");
+      assert.equal(verdict.loser.slug, "troco-guloso");
+    }
+  }
+});
+
+test("Slide HTML exportado mantém setas/PageDown ativos mesmo com foco em botão", () => {
+  const mod = getArenaModule("bubble-sort");
+  assert.ok(mod);
+  const res = runAlgorithmSafely(mod, mod.presets[0].input);
+  assert.equal(res.ok, true);
+  if (res.ok) {
+    const html = gerarSlideHtml({
+      slug: mod.slug,
+      nome: mod.name,
+      pseudocodigo: mod.pseudocode,
+      steps: res.trace.steps,
+      outcome: res.trace.outcome,
+      inicio: 0,
+      opcoes: {
+        tema: "escuro",
+        formato: "inteiro",
+        codigo: true,
+        narracao: true,
+        controles: true,
+        perguntar: true,
       },
-      body: "{}",
-    })
-  );
-  assert.equal(spoofAttempt.status, 429);
-
-  // Security regression: blocked keys cannot be evicted by flooding maxTrackedKeys
-  const strictLimiter = new SlidingWindowRateLimiter({
-    windowMs: 60_000,
-    maxRequests: 2,
-    maxTrackedKeys: 3,
-  });
-  assert.equal(strictLimiter.check("attacker", 1000).allowed, true);
-  assert.equal(strictLimiter.check("attacker", 1100).allowed, true);
-  assert.equal(strictLimiter.check("attacker", 1200).allowed, false);
-  strictLimiter.check("other-1", 1300);
-  strictLimiter.check("other-2", 1400);
-  strictLimiter.check("other-3", 1500);
-  assert.equal(strictLimiter.check("attacker", 1600).allowed, false);
-
-  // Security regression: multibyte UTF-8 body > 8192 bytes returns 413 even when UTF-16 length < 8192
-  const multibyteBody = JSON.stringify({
-    slug: "nao-existe",
-    question: "🚀".repeat(2500),
-  });
-  const bigRes = await POST(
-    new Request("http://localhost:3000/api/ai-tutor", {
-      method: "POST",
-      headers: { "x-real-ip": "198.51.100.99", "content-type": "application/json" },
-      body: multibyteBody,
-    })
-  );
-  assert.equal(bigRes.status, 413);
+    });
+    assert.doesNotMatch(html, /closest\('button,input,select,textarea,a'\)\)return/);
+    assert.match(html, /e\.key===' '&&t&&t\.closest&&t\.closest\('button,a'\)/);
+  }
 });

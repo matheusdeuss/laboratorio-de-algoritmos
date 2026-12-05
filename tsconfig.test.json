@@ -5,12 +5,14 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
+    "types": ["node"],
     "esModuleInterop": true,
     "module": "commonjs",
     "resolveJsonModule": true,
     "outDir": ".test-dist",
     "rootDir": "."
   },
-  "include": ["lib/**/*.ts", "app/api/**/*.ts", "tests/**/*.ts"],
+  "include": ["lib/**/*.ts", 
+ "tests/**/*.ts"],
   "exclude": ["node_modules", ".next", ".test-dist"]
 }

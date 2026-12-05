@@ -1,10 +1,27 @@
-export type AlgorithmCategory = "sorting" | "searching" | "graphs" | "dp";
+export type AlgorithmCategory =
+  | "sorting"
+  | "searching"
+  | "graphs"
+  | "dp"
+  | "gulosos"
+  | "arvores"
+  | "ordem"
+  | "fluxo"
+  | "estrutura";
+
+export type Discipline = "fpaa" | "grafos";
+export type ModuleStatus = "pronto" | "em-construcao";
 
 export const CATEGORY_LABELS: Readonly<Record<AlgorithmCategory, string>> = {
   sorting: "Ordenação",
   searching: "Busca",
   graphs: "Grafos",
   dp: "Programação Dinâmica",
+  gulosos: "Gulosos",
+  arvores: "Árvores e caminhos mínimos",
+  ordem: "Ordem e cores",
+  fluxo: "Fluxo e emparelhamento",
+  estrutura: "Estrutura",
 };
 
 export interface GraphNode {
@@ -25,6 +42,14 @@ export interface KnapsackItem {
   readonly weight: number;
   readonly value: number;
 }
+
+export interface Activity {
+  readonly name: string;
+  readonly start: number;
+  readonly end: number;
+}
+
+export type MaxMinVersion = 1 | 2 | 3 | 4;
 
 export type AlgorithmInput =
   | { readonly kind: "sorting"; readonly values: readonly number[] }
@@ -52,6 +77,17 @@ export type AlgorithmInput =
       readonly kind: "dp-lcs";
       readonly textA: string;
       readonly textB: string;
+    }
+  | {
+      readonly kind: "maxmin";
+      readonly values: readonly number[];
+      readonly version: MaxMinVersion;
+    }
+  | { readonly kind: "activities"; readonly activities: readonly Activity[] }
+  | {
+      readonly kind: "coins";
+      readonly coins: readonly number[];
+      readonly amount: number;
     };
 
 export type BarState =
@@ -67,6 +103,7 @@ export interface BarsVisualState {
   readonly values: readonly number[];
   readonly states: readonly BarState[];
   readonly range?: { readonly left: number; readonly right: number };
+  readonly legend?: readonly VisualLegendItem[];
 }
 
 export type SearchCellState =
@@ -88,6 +125,7 @@ export interface SearchVisualState {
   readonly states: readonly SearchCellState[];
   readonly pointers: readonly SearchPointer[];
   readonly sortedNote?: string;
+  readonly legend?: readonly VisualLegendItem[];
 }
 
 export type GraphNodeState =
@@ -99,7 +137,33 @@ export type GraphNodeState =
   | "start"
   | "target";
 
-export type GraphEdgeState = "default" | "active" | "tree" | "path" | "relaxed";
+export type GraphEdgeState =
+  | "default"
+  | "active"
+  | "tree"
+  | "path"
+  | "relaxed"
+  | "saturated"
+  | "residual";
+
+export type VisualLegendColor =
+  | "amarelo"
+  | "rosa"
+  | "lilas"
+  | "azul"
+  | "verde"
+  | "laranja"
+  | "cinza";
+
+export interface VisualLegendItem {
+  readonly cor: VisualLegendColor;
+  readonly texto: string;
+}
+
+export interface GraphGroup {
+  readonly ids: readonly string[];
+  readonly label: string;
+}
 
 export interface GraphVisualState {
   readonly kind: "graph";
@@ -113,6 +177,13 @@ export interface GraphVisualState {
   readonly frontier: readonly string[];
   readonly frontierLabel: string;
   readonly path: readonly string[];
+  readonly capacities?: Readonly<Record<string, number>>;
+  readonly flows?: Readonly<Record<string, number>>;
+  readonly nodeColors?: Readonly<Record<string, number | null>>;
+  readonly nodeLabels?: Readonly<Record<string, string>>;
+  readonly groups?: readonly GraphGroup[];
+  readonly summaryBadge?: string;
+  readonly legend?: readonly VisualLegendItem[];
 }
 
 export type DpCellState =
@@ -120,7 +191,8 @@ export type DpCellState =
   | "computing"
   | "dependency"
   | "computed"
-  | "optimal";
+  | "optimal"
+  | "covered";
 
 export interface DpCell {
   readonly value: string | number;
@@ -134,9 +206,22 @@ export interface DpTableVisualState {
   readonly colHeaders: readonly string[];
   readonly cells: readonly (readonly DpCell[])[];
   readonly summaryBadge?: string;
+  readonly legend?: readonly VisualLegendItem[];
+}
+
+export interface DuoPanel {
+  readonly title: string;
+  readonly visual: GraphVisualState;
+}
+
+/** Dois grafos lado a lado, para comparar duas estratégias no mesmo passo. */
+export interface DuoVisualState {
+  readonly kind: "duo";
+  readonly panels: readonly [DuoPanel, DuoPanel];
 }
 
 export type VisualState =
+  | DuoVisualState
   | BarsVisualState
   | SearchVisualState
   | GraphVisualState
@@ -185,6 +270,62 @@ export type AlgorithmOutcome =
       readonly kind: "dp-lcs-result";
       readonly length: number;
       readonly subsequence: string;
+    }
+  | { readonly kind: "maxmin-result"; readonly max: number | null; readonly min: number | null }
+  | { readonly kind: "selection-result"; readonly selected: readonly string[] }
+  | {
+      readonly kind: "fraction-result";
+      readonly totalValue: number;
+      readonly totalWeight: number;
+      readonly taken: readonly { readonly name: string; readonly fraction: number }[];
+    }
+  | {
+      readonly kind: "coins-result";
+      readonly possible: boolean;
+      readonly amount: number;
+      readonly used: readonly number[];
+    }
+  | {
+      readonly kind: "tree-result";
+      readonly edges: readonly GraphEdge[];
+      readonly totalCost: number;
+      readonly spanning: boolean;
+    }
+  | {
+      readonly kind: "distances-result";
+      readonly source: string;
+      readonly target: string;
+      readonly distances: Readonly<Record<string, number | null>>;
+      readonly path: readonly string[];
+      readonly negativeCycle: boolean;
+    }
+  | {
+      readonly kind: "all-pairs-result";
+      readonly ids: readonly string[];
+      readonly matrix: readonly (readonly (number | null)[])[];
+      readonly negativeCycle: boolean;
+    }
+  | {
+      readonly kind: "topological-result";
+      readonly hasCycle: boolean;
+      readonly kahn: readonly string[];
+      readonly dfs: readonly string[];
+    }
+  | {
+      readonly kind: "coloring-result";
+      readonly colors: Readonly<Record<string, number>>;
+      readonly count: number;
+    }
+  | {
+      readonly kind: "flow-result";
+      readonly value: number;
+      readonly flows: Readonly<Record<string, number>>;
+      readonly sourceSide: readonly string[];
+    }
+  | {
+      readonly kind: "matching-result";
+      readonly pairs: readonly (readonly [string, string])[];
+      readonly perfect: boolean;
     };
 
 export interface AlgorithmRunOutput {
@@ -214,11 +355,21 @@ export interface ComplexitySpec {
   readonly stable?: boolean;
 }
 
+/** O que a aula deixa o estudante mudar em um módulo de grafo. */
+export interface GraphEditor {
+  readonly start: boolean;
+  readonly target: boolean;
+  readonly allowNegative?: boolean;
+}
+
 export interface AlgorithmModule {
   readonly slug: string;
   readonly name: string;
   readonly category: AlgorithmCategory;
+  readonly status: ModuleStatus;
+  readonly disciplines: readonly Discipline[];
   readonly inputKind: AlgorithmInput["kind"];
+  readonly graphEditor?: GraphEditor;
   readonly summary: string;
   readonly invariant: string;
   readonly complexity: ComplexitySpec;

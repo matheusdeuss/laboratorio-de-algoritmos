@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Capa gerada pelo rastro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 100%; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: {{bg}}; display: flex">
+  <svg aria-hidden="true" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 100%; display: block">
+    <path d="{{p1}}" style="fill: #10182F; fill-opacity: 0.14; stroke: none"></path>
+    <path d="{{p2}}" style="fill: none; stroke: #10182F; stroke-opacity: 0.38; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round"></path>
+    <path d="{{p3}}" style="fill: #FFFFFF; stroke: none"></path>
+    <path d="{{p4}}" style="fill: none; stroke: #10182F; stroke-width: 3.6; stroke-linejoin: round; stroke-linecap: round"></path>
+    <path d="{{p5}}" style="fill: #10182F; stroke: none"></path>
+  </svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"slug":{"editor":"enum","options":["bubble-sort","merge-sort","quick-sort","linear-search","binary-search","jump-search","bfs","dfs","dijkstra","fibonacci-dp","knapsack-01","lcs","maxmin","troco-minimo","selecao-atividades","mochila-fracionaria","troco-guloso","prim","kruskal","bellman-ford","floyd-warshall","ordenacao-topologica","coloracao-gulosa","welsh-powell","ford-fulkerson","edmonds-karp","emparelhamento-bipartido","metodo-hungaro","componentes-pontes","euler-hamilton","planaridade","representacao"],"default":"bubble-sort"},"$preview":{"width":320,"height":180}}'>
+class Component extends DCLogic {
+draw(slug) {
+const R = (x, y, w, h) => 'M' + x + ' ' + y + 'h' + w + 'v' + h + 'h' + (-w) + 'z';
+const C = (x, y, r) => 'M' + (x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0z';
+const L = (pts) => 'M' + pts.map((p) => p[0] + ' ' + p[1]).join('L');
+const o = { p1: '', p2: '', p3: '', p4: '', p5: '' };
+const base = [34, 12, 48, 7, 29, 19, 3, 25];
+if (slug === 'bubble-sort') {
+const a = [...base], snaps = [[...a]];
+for (let i = 0; i < 7; i++) for (let j = 0; j < 7 - i; j++) if (a[j] > a[j + 1]) { const t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; snaps.push([...a]); }
+base.forEach((v) => {
+const pts = snaps.map((s, t) => [20 + t * 15.5, 24 + s.indexOf(v) * 19]);
+if (v === 48 || v === 3) o.p4 += L(pts); else o.p2 += L(pts);
+o.p3 += C(pts[0][0], pts[0][1], 5.5);
+const e = pts[pts.length - 1];
+o.p5 += C(e[0], e[1], 5.5);
+});
+} else if (slug === 'merge-sort') {
+const cols = [[...base]];
+[2, 4, 8].forEach((k) => {
+const prev = cols[cols.length - 1], next = [];
+for (let i = 0; i < 8; i += k) next.push(...prev.slice(i, i + k).sort((x, y) => x - y));
+cols.push(next);
+});
+const X = [42, 120, 198, 276], Y = (i) => 24 + i * 19;
+[1, 2, 4, 8].forEach((k, c) => { for (let i = 0; i < 8; i += k) o.p1 += R(X[c] - 12, Y(i) - 8.5, 24, (k - 1) * 19 + 17); });
+base.forEach((v) => {
+let d = '';
+for (let c = 0; c < 3; c++) { const y0 = Y(cols[c].indexOf(v)), y1 = Y(cols[c + 1].indexOf(v)); d += 'M' + X[c] + ' ' + y0 + 'C' + (X[c] + 40) + ' ' + y0 + ' ' + (X[c + 1] - 40) + ' ' + y1 + ' ' + X[c + 1] + ' ' + y1; }
+if (v === 48 || v === 3) o.p4 += d; else o.p2 += d;
+for (let c = 0; c < 4; c++) o[c === 3 ? 'p5' : 'p3'] += C(X[c], Y(cols[c].indexOf(v)), 5.5);
+});
+} else if (slug === 'quick-sort') {
+const seg = (lo, hi, d, a) => {
+if (lo > hi || d > 3) return;
+const m = (lo + hi) >> 1, pv = a[m];
+const part = a.slice(lo, hi + 1).filter((_, i) => i + lo !== m);
+const l = part.filter((v) => v <= pv), r = part.filter((v) => v > pv);
+const p = lo + l.length, b = [...a];
+[...l, pv, ...r].forEach((v, i) => { b[lo + i] = v; });
+for (let i = lo; i <= hi; i++) o[i === p ? 'p5' : i < p ? 'p3' : 'p1'] += R(20 + i * 35.4, 18 + d * 38, 32, 28);
+seg(lo, p - 1, d + 1, b); seg(p + 1, hi, d + 1, b);
+};
+seg(0, 7, 0, [29, 10, 14, 37, 13, 42, 6, 21]);
+} else if (slug === 'linear-search') {
+const X = (i) => 20 + i * 35.4;
+for (let i = 0; i < 8; i++) o[i === 4 ? 'p5' : i < 4 ? 'p1' : 'p3'] += R(X(i), 96, 32, 32);
+for (let i = 0; i < 4; i++) o.p4 += 'M' + (X(i) + 16) + ' 88Q' + (X(i) + 33.7) + ' 48 ' + (X(i + 1) + 16) + ' 88';
+} else if (slug === 'binary-search') {
+[[0, 8, 4], [5, 8, 6], [5, 5, 5]].forEach((w, r) => { for (let i = 0; i < 9; i++) o[i === w[2] ? 'p5' : i >= w[0] && i <= w[1] ? 'p3' : 'p1'] += R(18 + i * 32, 26 + r * 48, 28, 32); });
+} else if (slug === 'jump-search') {
+const X = (i) => 18 + i * 32 + 14;
+for (let i = 0; i < 9; i++) o[i === 5 ? 'p5' : i < 3 ? 'p1' : 'p3'] += R(18 + i * 32, 92, 28, 32);
+o.p4 += 'M' + X(0) + ' 84Q' + X(1.5) + ' 8 ' + X(3) + ' 84M' + X(3) + ' 84Q' + X(4.5) + ' 8 ' + X(6) + ' 84';
+o.p4 += 'M' + X(3) + ' 132Q' + X(3.5) + ' 162 ' + X(4) + ' 132M' + X(4) + ' 132Q' + X(4.5) + ' 162 ' + X(5) + ' 132';
+} else if (slug === 'bfs' || slug === 'dfs' || slug === 'dijkstra') {
+const G = {
+bfs: { n: { A: [14, 50], B: [36, 22], C: [36, 78], D: [62, 22], E: [62, 78], F: [86, 50] }, e: ['BC', 'DE', 'EF'], t: ['AB', 'AC', 'BD', 'CE', 'DF'], k: 'A' },
+dfs: { n: { A: [14, 50], B: [36, 22], C: [60, 18], D: [38, 78], E: [64, 72], F: [86, 50] }, e: ['AD', 'DE'], t: ['AB', 'BC', 'BE', 'EF'], k: 'AF' },
+dijkstra: { n: { A: [14, 50], B: [38, 20], C: [64, 20], D: [50, 78], E: [86, 50] }, e: ['AD', 'DE', 'BD'], t: ['AB', 'BC', 'CE'], k: 'AE' }
+}[slug];
+const P = (k) => [G.n[k][0] * 3.2, G.n[k][1] * 1.8];
+if (slug === 'bfs') [[14], [36], [62], [86]].forEach((c) => { o.p1 += R(c[0] * 3.2 - 24, 14, 48, 152); });
+G.e.forEach((s) => { o.p2 += L([P(s[0]), P(s[1])]); });
+G.t.forEach((s) => { o.p4 += L([P(s[0]), P(s[1])]); });
+Object.keys(G.n).forEach((k) => { const c = P(k); o[G.k.includes(k) ? 'p5' : 'p3'] += C(c[0], c[1], 13); if (!G.k.includes(k)) o.p4 += C(c[0], c[1], 13); });
+} else if (slug === 'fibonacci-dp') {
+[1, 1, 2, 3, 5, 8, 13].forEach((v, i) => { o[i === 6 ? 'p5' : i > 3 ? 'p3' : 'p1'] += R(24 + i * 40, 154 - v * 10, 32, v * 10); });
+o.p4 += 'M16 156H304';
+} else if (slug === 'knapsack-01') {
+const it = [[3, 10], [2, 7], [4, 13], [1, 4]], dp = [Array(8).fill(0)];
+it.forEach((x, i) => { const row = []; for (let w = 0; w < 8; w++) row.push(Math.max(dp[i][w], w >= x[0] ? dp[i][w - x[0]] + x[1] : 0)); dp.push(row); });
+const path = []; let w = 7;
+for (let i = 4; i >= 0; i--) { path.push([i, w]); if (i > 0 && dp[i][w] !== dp[i - 1][w]) w -= it[i - 1][0]; }
+const key = path.map((p) => p.join('-'));
+for (let i = 0; i < 5; i++) for (let c = 0; c < 8; c++) { const k = i + '-' + c, id = key.indexOf(k); o[id === 0 ? 'p5' : id > 0 ? 'p3' : 'p1'] += R(24 + c * 34.5, 20 + i * 29, 31, 25); }
+o.p4 += L(path.map((p) => [39.5 + p[1] * 34.5, 32.5 + p[0] * 29]));
+} else if (slug === 'lcs') {
+const A = 'ABCBDAB', B = 'BDCABA', dp = Array.from({ length: 8 }, () => Array(7).fill(0));
+for (let i = 1; i < 8; i++) for (let j = 1; j < 7; j++) dp[i][j] = A[i - 1] === B[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+const st = {}; let i = 7, j = 6;
+while (i > 0 && j > 0) { if (A[i - 1] === B[j - 1]) { st[i + '-' + j] = 'p5'; i--; j--; } else { st[i + '-' + j] = 'p3'; if (dp[i - 1][j] >= dp[i][j - 1]) i--; else j--; } }
+for (let r = 0; r < 8; r++) for (let c = 0; c < 7; c++) o[st[r + '-' + c] || 'p1'] += R(40 + c * 34.5, 12 + r * 19.8, 31, 16.5);
+} else this.nova(slug, o, R, C, L);
+return o;
+}
+/* Capas das trilhas novas. Cada uma sai de um rastro calculado aqui. */
+nova(slug, o, R, C, L) {
+const V = (x, y, k) => { o[k] += C(x, y, 12); if (k === 'p3') o.p4 += C(x, y, 12); };
+const cheia = (pts) => L(pts) + 'z';
+if (slug === 'maxmin') {
+const a = [19, 34, 12, 48, 7, 29, 41, 25]; let mx = a[0], mn = a[0]; const M = [], N = [];
+a.forEach((v, i) => { mx = Math.max(mx, v); mn = Math.min(mn, v); const x = 34 + i * 36, y = (z) => 166 - z * 3; o[v === 48 || v === 7 ? 'p5' : 'p3'] += C(x, y(v), 7); M.push([x, y(mx)]); N.push([x, y(mn)]); });
+o.p4 += L(M) + L(N);
+} else if (slug === 'troco-minimo') {
+const T = [0, 1, 2, 1, 1, 2, 2], X = (i) => 20 + i * 41;
+T.forEach((t, i) => { o[i === 6 || i === 0 ? 'p5' : i === 3 ? 'p3' : 'p1'] += R(X(i), 104, 34, 34); });
+o.p4 += 'M' + (X(0) + 17) + ' 96Q' + (X(1.5) + 17) + ' 14 ' + (X(3) + 17) + ' 96M' + (X(3) + 17) + ' 96Q' + (X(4.5) + 17) + ' 14 ' + (X(6) + 17) + ' 96';
+} else if (slug === 'selecao-atividades') {
+const A = [[1, 4], [3, 5], [0, 6], [5, 7], [3, 8], [6, 10], [8, 11]]; let fim = 0;
+A.forEach((x, i) => { const ok = x[0] >= fim; if (ok) fim = x[1]; o[ok ? 'p5' : 'p3'] += R(22 + x[0] * 25, 18 + i * 21, (x[1] - x[0]) * 25 - 3, 15); });
+} else if (slug === 'mochila-fracionaria') {
+let cap = 10, y = 154;
+[[3, 'p5'], [4, 'p3'], [6, 'p1']].forEach((it) => { const usa = Math.min(cap, it[0]), h = usa * 13; o[it[1]] += R(60, y - h, 90, h - 3); y -= h; cap -= usa; if (usa < it[0]) o.p1 += R(186, y, 90, (it[0] - usa) * 13); });
+o.p4 += 'M54 18V160H156V18';
+} else if (slug === 'troco-guloso') {
+let v = 6; const usa = [];
+[4, 3, 1].forEach((m) => { while (v >= m) { usa.push(m); v -= m; } });
+usa.forEach((m, i) => { o[i === 0 ? 'p5' : 'p3'] += C(64 + i * 88, 58, 14 + m * 5); });
+[3, 3].forEach((m, i) => { o.p1 += C(104 + i * 88, 138, 14 + m * 5); });
+} else if (slug === 'prim' || slug === 'bellman-ford') {
+const n = { A: [46, 90], B: [116, 34], C: [116, 146], D: [204, 34], E: [204, 146], F: [274, 90] };
+const ar = [['A', 'B', 4], ['A', 'C', 2], ['B', 'C', 1], ['B', 'D', 5], ['C', 'E', 8], ['D', 'E', 2], ['D', 'F', 6], ['E', 'F', 3]];
+if (slug === 'prim') {
+const den = ['A'], arv = [];
+while (den.length < 6) { const e = ar.filter((x) => den.includes(x[0]) !== den.includes(x[1])).sort((x, y) => x[2] - y[2])[0]; arv.push(e); den.push(den.includes(e[0]) ? e[1] : e[0]); }
+ar.forEach((e) => { o[arv.includes(e) ? 'p4' : 'p2'] += L([n[e[0]], n[e[1]]]); });
+Object.keys(n).forEach((k) => V(n[k][0], n[k][1], k === 'A' ? 'p5' : 'p3'));
+} else {
+const ks = Object.keys(n), d = { A: 0 };
+let mudou = {};
+for (let r = 0; r < 4; r++) {
+const antes = { ...d };
+ks.forEach((k, i) => { o[k in antes ? (mudou[k] ? 'p5' : 'p3') : 'p1'] += R(30 + i * 45, 20 + r * 38, 38, 30); });
+mudou = {};
+ar.forEach((e) => { if (e[0] in antes) { const q = antes[e[0]] + e[2]; if (!(e[1] in d) || q < d[e[1]]) { d[e[1]] = q; mudou[e[1]] = true; } } });
+}
+}
+} else if (slug === 'kruskal') {
+const pai = {}, raiz = (x) => (pai[x] === undefined ? x : raiz(pai[x]));
+[['B', 'C', 1], ['A', 'C', 2], ['D', 'E', 2], ['E', 'F', 3], ['A', 'B', 4], ['B', 'D', 5], ['D', 'F', 6], ['C', 'E', 8]].forEach((e, i) => {
+const a = raiz(e[0]), b = raiz(e[1]), ok = a !== b; if (ok) pai[a] = b;
+const y = 20 + i * 18.5, w = 26 + e[2] * 22;
+o[ok ? 'p5' : 'p1'] += R(64, y, w, 13); o[ok ? 'p3' : 'p1'] += C(44, y + 6.5, 6);
+});
+} else if (slug === 'floyd-warshall') {
+const I = 99, D = [[0, 3, I, 7, I], [8, 0, 2, I, I], [5, I, 0, 1, I], [2, I, I, 0, 4], [I, 6, I, I, 0]], orig = D.map((l) => [...l]);
+for (let k = 0; k < 5; k++) for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) D[i][j] = Math.min(D[i][j], D[i][k] + D[k][j]);
+for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) o[i === j ? 'p5' : D[i][j] < orig[i][j] ? 'p3' : 'p1'] += R(74 + j * 35, 14 + i * 31, 31, 27);
+} else if (slug === 'ordenacao-topologica') {
+const X = { A: 0, B: 1, C: 2, E: 3, D: 4 }, x = (k) => 40 + X[k] * 60;
+[['A', 'C'], ['B', 'C'], ['C', 'D'], ['B', 'E']].forEach((e, i) => { const a = x(e[0]), b = x(e[1]), s = i % 2 ? 1 : -1; o.p4 += 'M' + a + ' ' + (90 + s * 12) + 'Q' + (a + b) / 2 + ' ' + (90 + s * (22 + (b - a) * 0.5)) + ' ' + b + ' ' + (90 + s * 12); });
+Object.keys(X).forEach((k) => o[k === 'A' ? 'p5' : 'p3'] += C(x(k), 90, 12));
+} else if (slug === 'coloracao-gulosa') {
+const n = { A: [160, 26], B: [246, 74], C: [214, 152], D: [106, 152], E: [74, 74], F: [160, 92] }, ar = ['AB', 'BC', 'CD', 'DE', 'EA', 'AF', 'CF'], cor = {};
+Object.keys(n).forEach((k) => { const usa = ar.filter((e) => e.includes(k)).map((e) => cor[e.replace(k, '')]); let c = 0; while (usa.includes(c)) c++; cor[k] = c; });
+ar.forEach((e) => { o.p2 += L([n[e[0]], n[e[1]]]); });
+Object.keys(n).forEach((k) => { const p = n[k]; if (cor[k] === 2) { o.p3 += C(p[0], p[1], 15); o.p5 += C(p[0], p[1], 7); } else o[cor[k] === 0 ? 'p5' : 'p3'] += C(p[0], p[1], 15); });
+} else if (slug === 'welsh-powell') {
+const ar = ['AB', 'BC', 'CD', 'DE', 'EA', 'AF', 'CF', 'AC', 'AD'], g = {}, cor = {};
+'ABCDEF'.split('').forEach((k) => { g[k] = ar.filter((e) => e.includes(k)).length; });
+const ord = Object.keys(g).sort((a, b) => g[b] - g[a]);
+let c = 0;
+while (ord.some((k) => cor[k] === undefined)) { ord.forEach((k) => { if (cor[k] === undefined && !ar.some((e) => e.includes(k) && cor[e.replace(k, '')] === c)) cor[k] = c; }); c++; }
+ord.forEach((k, i) => { o[['p5', 'p3', 'p1'][cor[k] % 3]] += R(34 + i * 43, 156 - g[k] * 27, 35, g[k] * 27); });
+o.p4 += 'M24 158H296';
+} else if (slug === 'ford-fulkerson') {
+const n = { s: [40, 90], a: [140, 36], b: [140, 144], t: [276, 90] }, f = { sa: [6, 10], sb: [7, 8], ab: [0, 3], at: [6, 6], bt: [7, 9] };
+Object.keys(f).forEach((k) => { const p = n[k[0]], q = n[k[1]], w = f[k][0] * 1.3, dx = q[0] - p[0], dy = q[1] - p[1], m = Math.hypot(dx, dy), nx = -dy / m * w, ny = dx / m * w; o.p2 += L([p, q]); if (w) o[f[k][0] === f[k][1] ? 'p5' : 'p1'] += cheia([[p[0] + nx, p[1] + ny], [q[0] + nx, q[1] + ny], [q[0] - nx, q[1] - ny], [p[0] - nx, p[1] - ny]]); });
+Object.keys(n).forEach((k) => V(n[k][0], n[k][1], k === 's' || k === 't' ? 'p5' : 'p3'));
+} else if (slug === 'edmonds-karp') {
+const cam = [['s'], ['a', 'b'], ['c', 'd'], ['t']], viz = { s: 'ab', a: 'c', b: 'cd', c: 't', d: 't' }, n = {};
+cam.forEach((l, i) => { o.p1 += R(18 + i * 78, 14, 50, 152); l.forEach((k, j) => { n[k] = [43 + i * 78, l.length === 1 ? 90 : 50 + j * 80]; }); });
+const pai = { s: '' }, fila = ['s']; while (fila.length) { const u = fila.shift(); (viz[u] || '').split('').forEach((v) => { if (v && !(v in pai)) { pai[v] = u; fila.push(v); } }); }
+const p = ['t']; while (pai[p[0]]) p.unshift(pai[p[0]]);
+Object.keys(viz).forEach((u) => viz[u].split('').forEach((v) => { o[p.includes(u) && p[p.indexOf(u) + 1] === v ? 'p4' : 'p2'] += L([n[u], n[v]]); }));
+Object.keys(n).forEach((k) => V(n[k][0], n[k][1], p.includes(k) ? 'p5' : 'p3'));
+} else if (slug === 'emparelhamento-bipartido') {
+const viz = [[0, 1], [0], [1, 2], [2, 3]], par = {}, tenta = (u, v) => viz[u].some((d) => { if (v.has(d)) return false; v.add(d); if (par[d] === undefined || tenta(par[d], v)) { par[d] = u; return true; } return false; });
+viz.forEach((_, u) => tenta(u, new Set()));
+const y = (i) => 28 + i * 41.5;
+viz.forEach((l, u) => l.forEach((d) => { o[par[d] === u ? 'p4' : 'p2'] += L([[96, y(u)], [224, y(d)]]); }));
+for (let i = 0; i < 4; i++) { V(96, y(i), 'p3'); o.p5 += C(224, y(i), 12); }
+} else if (slug === 'metodo-hungaro') {
+const M = [[1, 0, 2], [0, 0, 0], [1, 0, 1]];
+M.forEach((l, r) => l.forEach((v, c) => { o[v === 0 ? 'p3' : 'p1'] += R(88 + c * 50, 18 + r * 50, 44, 44); }));
+o.p4 += 'M76 90H244M160 8V172'; o.p5 += C(110, 40, 9);
+} else if (slug === 'componentes-pontes') {
+const n = { a: [50, 46], b: [50, 134], c: [112, 90], d: [184, 90], e: [232, 46], f: [232, 134], g: [288, 90] };
+['ab', 'bc', 'ca', 'de', 'ef', 'fd'].forEach((e) => { o.p2 += L([n[e[0]], n[e[1]]]); }); o.p4 += L([n.c, n.d]);
+o.p1 += cheia([[28, 22], [28, 158], [138, 90]]) + cheia([[256, 22], [256, 158], [158, 90]]);
+Object.keys(n).forEach((k) => V(n[k][0], n[k][1], k === 'c' || k === 'd' ? 'p5' : 'p3'));
+} else if (slug === 'euler-hamilton') {
+const n = [[100, 154], [220, 154], [220, 78], [100, 78], [160, 22]];
+[0, 1, 2, 4, 3, 0, 2, 3, 1].reduce((a, b) => { o.p4 += L([n[a], n[b]]); return b; });
+n.forEach((p, i) => V(p[0], p[1], i < 2 ? 'p5' : 'p3'));
+} else if (slug === 'planaridade') {
+const n = [[160, 20], [270, 158], [50, 158], [160, 108]];
+o.p1 += cheia([n[0], n[1], n[3]]); o.p3 += cheia([n[0], n[2], n[3]]);
+[[0, 1], [1, 2], [2, 0], [0, 3], [1, 3], [2, 3]].forEach((e) => { o.p4 += L([n[e[0]], n[e[1]]]); });
+n.forEach((p) => { o.p5 += C(p[0], p[1], 11); });
+} else if (slug === 'representacao') {
+const A = [[0, 1, 1, 0], [1, 0, 0, 1], [1, 0, 0, 1], [0, 1, 1, 0]];
+A.forEach((l, r) => { l.forEach((v, c) => { o[v ? 'p5' : 'p1'] += R(26 + c * 31, 28 + r * 31, 27, 27); }); o.p3 += R(182, 28 + r * 31, 27, 27); l.filter((v) => v).forEach((v, k) => { o.p5 += R(222 + k * 40, 28 + r * 31, 27, 27); o.p4 += 'M' + (209 + k * 40) + ' ' + (41.5 + r * 31) + 'h13'; }); });
+} else o.p1 += C(160, 90, 54);
+}
+renderVals() {
+const slug = this.props.slug ?? 'bubble-sort';
+const T = { '#FFCB52': ['bubble-sort', 'merge-sort', 'quick-sort'], '#8CCBFF': ['linear-search', 'binary-search', 'jump-search', 'maxmin'], '#86DDB0': ['bfs', 'dfs', 'dijkstra'], '#FFB0CE': ['fibonacci-dp', 'knapsack-01', 'lcs', 'troco-minimo'], '#FF9F73': ['selecao-atividades', 'mochila-fracionaria', 'troco-guloso'], '#C3E368': ['prim', 'kruskal', 'bellman-ford', 'floyd-warshall'], '#C9B6FF': ['ordenacao-topologica', 'coloracao-gulosa', 'welsh-powell'], '#6FDDE0': ['ford-fulkerson', 'edmonds-karp', 'emparelhamento-bipartido', 'metodo-hungaro'], '#E3CDA9': ['componentes-pontes', 'euler-hamilton', 'planaridade', 'representacao'] };
+return { bg: Object.keys(T).find((c) => T[c].includes(slug)) || '#D8DEEB', ...this.draw(slug) };
+}
+}
+</script>
+</body>
+</html>

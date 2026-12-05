@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Análise</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=Gabarito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2A45E8}a:hover{color:#10182F}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F6FB; color: #10182F; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.5">
+  <dc-import name="Topo" ativo="analise" hint-size="100%,65px"></dc-import>
+  <main style="max-width: 1760px; margin: 0 auto; padding: 36px clamp(16px, 2.4vw, 48px) 72px; box-sizing: border-box; display: flex; flex-direction: column; gap: 64px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 800; font-size: clamp(38px, 3.6vw, 64px); line-height: 1.06; letter-spacing: -0.02em">Análise</h1>
+      <p style="margin: 0; font-size: 19px; color: #47506B; max-width: 44em; text-wrap: pretty">Conte as operações, compare o crescimento e resolva recorrências passo a passo.</p>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 20px">
+      <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.6vw, 42px); line-height: 1.1">Quantas vezes o laço roda?</h2>
+      <div role="group" aria-label="Tipo de laço" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{lacos}}" as="l" hint-placeholder-count="5"><button type="button" onClick="{{l.pick}}" aria-pressed="{{l.on}}" style="min-height: 48px; padding: 0 18px; border-radius: 13px; border: 2px solid {{l.bd}}; background: {{l.bg}}; color: {{l.fg}}; font-family: inherit; font-size: 17px; font-weight: 600; cursor: pointer">{{l.nome}}</button></sc-for>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px clamp(32px, 4vw, 80px)">
+        <ol style="flex: 1 1 440px; min-width: 0; margin: 0; padding: 28px clamp(20px, 2.4vw, 40px); box-sizing: border-box; list-style: none; border-radius: 24px; background: #10182F; color: #FFFFFF; display: flex; flex-direction: column; justify-content: center; gap: 6px; font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-size: 18px">
+          <sc-for list="{{codigo}}" as="c" hint-placeholder-count="4"><li style="padding: 4px 10px; border-radius: 8px; background: {{c.bg}}; color: {{c.fg}}; white-space: pre-wrap">{{c.t}}</li></sc-for>
+        </ol>
+        <div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 16px">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600">Tamanho da entrada: n = {{n}}
+            <input type="range" min="1" max="64" value="{{n}}" onInput="{{mN}}" onChange="{{mN}}" style="width: 100%; height: 44px; margin: 0; accent-color: #2A45E8">
+          </label>
+          <p aria-live="polite" style="margin: 0; font-size: 21px"><strong style="font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 800; font-size: 52px; line-height: 1; letter-spacing: -0.02em">{{conta}}</strong> execuções da linha destacada</p>
+          <p style="margin: 0">Fórmula: <strong style="font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace">{{formula}}</strong>, que é <strong style="font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace">{{classe}}</strong>.</p>
+          <p style="margin: 0; color: #47506B; text-wrap: pretty">{{dobro}}</p>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #D8DEEB; border-radius: 28px; padding: clamp(24px, 3vw, 56px); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 28px clamp(40px, 5vw, 96px)">
+      <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.6vw, 42px); line-height: 1.1; text-wrap: balance">Quem cresce mais rápido?</h2>
+        <p style="margin: 0; color: #47506B; text-wrap: pretty">Mude n e veja quantas operações cada classe faz. O tempo supõe um milhão de operações por segundo.</p>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600">n = {{m}}
+          <input type="range" min="1" max="64" value="{{m}}" onInput="{{mM}}" onChange="{{mM}}" style="width: 100%; height: 44px; margin: 0; accent-color: #2A45E8">
+        </label>
+      </div>
+      <div style="flex: 1.6 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <sc-for list="{{classes}}" as="c" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px"><strong style="font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace">{{c.nome}}</strong><span>{{c.v}} operações, {{c.tempo}}</span></span>
+            <span style="display: block; height: 22px; background: repeating-linear-gradient(90deg, #D8DEEB 0 1px, transparent 1px 15.576%)"><span style="display: block; height: 22px; width: {{c.w}}; min-width: 4px; border-radius: 0 4px 4px 0; background: #2A45E8; transition: width 0.25s ease"></span></span>
+          </div>
+        </sc-for>
+        <p style="margin: 0; color: #47506B; font-size: 16px">Escala logarítmica: cada marca vertical vale mil vezes a anterior.</p>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 20px">
+      <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.6vw, 42px); line-height: 1.1">Resolva uma recorrência</h2>
+      <div role="group" aria-label="Tipo de recorrência" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{tipos}}" as="t" hint-placeholder-count="2"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-height: 48px; padding: 0 18px; border-radius: 13px; border: 2px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: inherit; font-size: 17px; font-weight: 600; cursor: pointer">{{t.nome}}</button></sc-for>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 28px clamp(40px, 5vw, 96px)">
+        <div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+          <p style="margin: 0; font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-weight: 600; font-size: clamp(21px, 1.9vw, 30px)">{{recorrencia}}</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px">
+            <sc-for list="{{campos}}" as="c" hint-placeholder-count="4">
+              <label style="flex: 1 1 150px; max-width: 220px; display: flex; flex-direction: column; gap: 4px; font-size: 16px; font-weight: 600">{{c.rotulo}}
+                <select value="{{c.v}}" onChange="{{c.muda}}" style="min-height: 48px; padding: 0 12px; border: 2px solid #8390B0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 17px"><sc-for list="{{c.ops}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.v}}</option></sc-for></select>
+              </label>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-weight: 700">Exemplos</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{exemplos}}" as="x" hint-placeholder-count="4"><button type="button" onClick="{{x.usa}}" style="min-height: 46px; padding: 0 16px; border: 2px solid #10182F; border-radius: 13px; background: transparent; color: #10182F; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{x.nome}}</button></sc-for></div>
+          </div>
+        </div>
+        <div style="flex: 1.4 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+          <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+            <sc-for list="{{passos}}" as="p" hint-placeholder-count="4">
+              <li style="display: flex; gap: 16px"><span style="flex: 0 0 28px; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.1; color: #2A45E8">{{p.n}}</span><span style="min-width: 0; text-wrap: pretty">{{p.t}}</span></li>
+            </sc-for>
+          </ol>
+          <p aria-live="polite" style="margin: 0; padding: 16px 22px; border-radius: 18px; background: #D3F3E1; font-size: 21px">Resposta: <strong style="font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace">{{resposta}}</strong></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { laco: 2, n: 8, m: 16, tipo: 0, a: 2, b: 2, c: 1, k: 0, da: 1, dc: 1 };
+}
+/* Cada laço roda de verdade. O contador soma uma vez por execução da linha destacada. */
+lacos() {
+const log = (n) => Math.floor(Math.log2(n));
+return [
+{ nome: 'Um laço', codigo: ['para i de 1 até n', '  soma = soma + i'], alvo: 1, formula: 'n', classe: 'Θ(n)', f: (n) => n, roda: (n) => { let q = 0; for (let i = 1; i <= n; i++) q++; return q; } },
+{ nome: 'Dois laços', codigo: ['para i de 1 até n', '  para j de 1 até n', '    soma = soma + i * j'], alvo: 2, formula: 'n²', classe: 'Θ(n²)', f: (n) => n * n, roda: (n) => { let q = 0; for (let i = 1; i <= n; i++) for (let j = 1; j <= n; j++) q++; return q; } },
+{ nome: 'Triângulo', codigo: ['para i de 1 até n', '  para j de 1 até i', '    soma = soma + i * j'], alvo: 2, formula: 'n(n + 1) / 2', classe: 'Θ(n²)', f: (n) => n * (n + 1) / 2, roda: (n) => { let q = 0; for (let i = 1; i <= n; i++) for (let j = 1; j <= i; j++) q++; return q; } },
+{ nome: 'Divide por 2', codigo: ['i = n', 'enquanto i > 1', '  i = piso(i / 2)'], alvo: 2, formula: '⌊log₂ n⌋', classe: 'Θ(log n)', f: log, roda: (n) => { let q = 0, i = n; while (i > 1) { i = Math.floor(i / 2); q++; } return q; } },
+{ nome: 'Laço com divisão', codigo: ['para i de 1 até n', '  j = n', '  enquanto j > 1', '    j = piso(j / 2)'], alvo: 3, formula: 'n · ⌊log₂ n⌋', classe: 'Θ(n log n)', f: (n) => n * log(n), roda: (n) => { let q = 0; for (let i = 1; i <= n; i++) { let j = n; while (j > 1) { j = Math.floor(j / 2); q++; } } return q; } }
+];
+}
+pot(x, e) { return e === 0 ? '1' : e === 1 ? x : x + String(e).split('').map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join(''); }
+logn(k) { return k === 0 ? '' : k === 1 ? 'log n' : 'log' + '⁰¹²³⁴⁵⁶⁷⁸⁹'[k] + ' n'; }
+termo(c, k) { return c === 0 && k > 0 ? this.logn(k) : this.pot('n', c) + (k > 0 ? ' ' + this.logn(k) : ''); }
+dec(v) { return v.toFixed(2).replace('.', ',').replace(/,?0+$/, ''); }
+dividir(a, b, c, k) {
+const sub = (v) => String(v).split('').map((d) => '₀₁₂₃₄₅₆₇₈₉'[d]).join(''), dir = b ** c, e = Math.log(a) / Math.log(b), inteiro = Math.abs(e - Math.round(e)) < 1e-9;
+const lg = 'log' + sub(b) + ' ' + a, pn = inteiro ? this.pot('n', Math.round(e)) : 'n^(' + lg + ')', f = this.termo(c, k), caso = a > dir ? 1 : a === dir ? 2 : 3;
+const passos = [
+'Leia os valores: a = ' + a + (a === 1 ? ' chamada com n/' : ' chamadas, cada uma com n/') + b + ' dos dados, e custo ' + f + ' fora ' + (a === 1 ? 'da chamada.' : 'das chamadas.'),
+'Calcule ' + lg + (inteiro ? ' = ' + Math.round(e) : ' ≈ ' + this.dec(e)) + '. As folhas da recursão custam ' + pn + '.',
+'Compare o expoente de f(n), que é ' + c + ', com ' + (inteiro ? Math.round(e) : this.dec(e)) + '. Cada nível custa cerca de ' + a + '/' + dir + ' do anterior.',
+caso === 1 ? 'Caso 1: o expoente de f(n) é menor. As folhas dominam.' : caso === 2 ? 'Caso 2: os expoentes são iguais. Cada nível pesa o mesmo e surge mais um log n.' : 'Caso 3: o expoente de f(n) é maior. A raiz domina, e a regularidade vale porque ' + a + '/' + dir + ' < 1.'
+];
+return { passos, caso, resposta: 'Θ(' + (caso === 1 ? pn : caso === 2 ? this.termo(c, k + 1) : f) + ')' };
+}
+diminuir(a, c) {
+const f = this.pot('n', c);
+if (a === 1) return { resposta: 'Θ(' + this.pot('n', c + 1) + ')', passos: ['Leia os valores: uma chamada com n − 1 e custo ' + f + ' fora dela.', 'Expanda: T(n) = T(n − 2) + ' + (c === 0 ? '1 + 1' : this.pot('(n − 1)', c) + ' + ' + f) + ', e assim até T(0).', 'Some os n termos: ' + (c === 0 ? '1 + 1 + … + 1 = n.' : '1 + ' + this.pot('2', c) + ' + … + ' + f + (c === 1 ? ' = n(n + 1) / 2.' : ', que cresce como ' + this.pot('n', c + 1) + '.'))] };
+return { resposta: 'Θ(' + this.pot(String(a), 1) + 'ⁿ)', passos: ['Leia os valores: ' + a + ' chamadas com n − 1 e custo ' + f + ' fora delas.', 'Conte as chamadas por nível: 1, ' + a + ', ' + a * a + ', ' + a * a * a + ' e assim por n níveis.', 'O último nível tem ' + a + 'ⁿ chamadas e custa mais que todos os outros juntos, até um fator constante.', 'O custo ' + f + ' fora das chamadas cresce devagar demais para mudar a classe.'] };
+}
+renderVals() {
+const st = this.state, L = this.lacos(), l = L[st.laco], fmt = (v) => v.toLocaleString('pt-BR');
+const bloco = (on) => ({ on, bg: on ? '#10182F' : '#FFFFFF', fg: on ? '#FFFFFF' : '#10182F', bd: on ? '#10182F' : '#D8DEEB' });
+const q = l.roda(st.n), q2 = l.roda(st.n * 2), vezes = q ? q2 / q : 0;
+const sobre = (e) => String(e).split('').map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+const grande = (v) => { if (v < 1e7) return fmt(Math.round(v)); const e = Math.floor(Math.log10(v)); return (v / 10 ** e).toFixed(1).replace('.', ',') + ' × 10' + sobre(e); };
+const tempo = (v) => { const s = v / 1e6, u = [[31557600, 'anos'], [86400, 'dias'], [3600, 'horas'], [60, 'minutos'], [1, 'segundos']].find((x) => s >= x[0] * 2); return u ? 'cerca de ' + grande(s / u[0]) + ' ' + u[1] : s >= 0.001 ? 'cerca de ' + fmt(Math.round(s * 1000)) + ' ms' : 'menos de 1 ms'; };
+const escala = Math.log10(2 ** 64);
+const classes = [['n', st.m], ['n log₂ n', st.m * Math.log2(st.m)], ['n²', st.m * st.m], ['2ⁿ', 2 ** st.m]].map((x) => ({ nome: x[0], v: grande(x[1]), tempo: tempo(x[1]), w: (x[1] <= 1 ? 0 : Math.log10(x[1]) / escala * 100) + '%' }));
+const div = st.tipo === 0, r = div ? this.dividir(st.a, st.b, st.c, st.k) : this.diminuir(st.da, st.dc);
+const campo = (rotulo, id, lo, hi) => ({ rotulo, v: String(st[id]), ops: Array.from({ length: hi - lo + 1 }, (_, i) => ({ v: String(lo + i) })), muda: (e) => this.setState({ [id]: Number(e.target.value) }) });
+const coef = (v) => (v === 1 ? '' : v + ' ');
+return {
+lacos: L.map((x, i) => ({ nome: x.nome, ...bloco(i === st.laco), pick: () => this.setState({ laco: i }) })),
+codigo: l.codigo.map((t, i) => ({ t, bg: i === l.alvo ? '#FFCB52' : 'transparent', fg: i === l.alvo ? '#10182F' : '#FFFFFF' })),
+n: st.n, mN: (e) => this.setState({ n: Number(e.target.value) }), conta: fmt(q), formula: l.formula, classe: l.classe,
+dobro: 'Se n dobrar para ' + st.n * 2 + ', serão ' + fmt(q2) + ' execuções' + (q ? ', ' + vezes.toFixed(1).replace('.', ',') + ' vezes o valor atual.' : '.'),
+m: st.m, mM: (e) => this.setState({ m: Number(e.target.value) }), classes,
+tipos: [['Dividir o problema', 0], ['Diminuir o problema', 1]].map((x) => ({ nome: x[0], ...bloco(st.tipo === x[1]), pick: () => this.setState({ tipo: x[1] }) })),
+recorrencia: div ? 'T(n) = ' + coef(st.a) + 'T(n/' + st.b + ') + ' + this.termo(st.c, st.k) : 'T(n) = ' + coef(st.da) + 'T(n − 1) + ' + this.pot('n', st.dc),
+campos: div ? [campo('Chamadas (a)', 'a', 1, 16), campo('Divisor (b)', 'b', 2, 8), campo('Expoente de n', 'c', 0, 4), campo('Expoente do log', 'k', 0, 2)] : [campo('Chamadas (a)', 'da', 1, 4), campo('Expoente de n', 'dc', 0, 3)],
+exemplos: (div ? [['Busca Binária', { a: 1, b: 2, c: 0, k: 0 }], ['Merge Sort', { a: 2, b: 2, c: 1, k: 0 }], ['MaxMin recursivo', { a: 2, b: 2, c: 0, k: 0 }], ['Strassen', { a: 7, b: 2, c: 2, k: 0 }]] : [['Fatorial', { da: 1, dc: 0 }], ['Quick Sort, pior caso', { da: 1, dc: 1 }], ['Torre de Hanói', { da: 2, dc: 0 }]]).map((x) => ({ nome: x[0], usa: () => this.setState(x[1]) })),
+passos: r.passos.map((t, i) => ({ n: i + 1, t })), resposta: r.resposta
+};
+}
+}
+</script>
+</body>
+</html>

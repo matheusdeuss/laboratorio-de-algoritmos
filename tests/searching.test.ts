@@ -70,7 +70,7 @@ test("Catálogo de busca registra exatamente os 3 módulos isolados com 4 preset
     ["Busca Linear", "Busca Binária", "Busca por Saltos (Jump Search)"]
   );
 
-  const fromRegistry = getAlgorithmsByCategory("searching");
+  const fromRegistry = getAlgorithmsByCategory("searching").filter((m) => m.inputKind === "searching");
   assert.equal(fromRegistry.length, 3);
 
   for (const mod of searchingAlgorithms) {

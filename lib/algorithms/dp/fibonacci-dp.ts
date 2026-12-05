@@ -32,6 +32,8 @@ export const fibonacciDpModule: AlgorithmModule = {
   slug: "fibonacci-dp",
   name: "Fibonacci (Tabulação DP)",
   category: "dp",
+  status: "pronto",
+  disciplines: ["fpaa"],
   inputKind: "dp-fib",
   summary:
     "Calcula F(n) de baixo para cima preenchendo uma tabela linear F(0)..F(n), eliminando a recomputação exponencial da recursão ingênua.",

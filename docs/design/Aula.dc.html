@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Aula</title>
+<script src="./support.js"></script>
+<script src="/_blob/d18a33f067da53612949405b55dce4bd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&amp;family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=Gabarito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2A45E8}a:hover{color:#10182F}
+</style>
+</helmet>
+<div style="position: relative; min-height: 100vh; background: #F4F6FB; color: #10182F; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.45">
+  <dc-import name="Topo" ativo="trilhas" hint-size="100%,65px"></dc-import>
+
+  <sc-if value="{{esperando}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 40px">Carregando a aula.</p></sc-if>
+
+  <sc-if value="{{pronto}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; padding: 16px clamp(16px, 1.6vw, 36px)">
+
+      <aside style="flex: 1 0 220px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+        <div role="group" aria-label="Etapas da aula" style="display: flex; flex-direction: column; gap: 6px">
+          <sc-for list="{{etapas}}" as="e" hint-placeholder-count="4">
+            <button type="button" onClick="{{e.pick}}" aria-current="{{e.cur}}" style="min-height: 48px; padding: 0 14px; border: 2px solid {{e.bd}}; border-radius: 13px; background: {{e.bg}}; color: {{e.fg}}; font-family: inherit; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px"><span style="font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 800; font-size: 21px">{{e.n}}</span><span>{{e.nome}}</span></button>
+          </sc-for>
+        </div>
+        <nav aria-label="Aulas da trilha" style="display: flex; flex-direction: column">
+          <a href="{{trilhaHref}}" style="min-height: 44px; display: flex; align-items: center; color: #10182F; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 19px; text-decoration: none">{{trilhaNome}}</a>
+          <sc-for list="{{irmas}}" as="a" hint-placeholder-count="3">
+            <a href="{{a.href}}" aria-current="{{a.cur}}" style="min-height: 44px; padding: 0 12px; display: flex; align-items: center; border-left: 4px solid {{a.cor}}; color: #10182F; font-weight: {{a.fw}}; line-height: 1.2; text-decoration: none">{{a.nome}}</a>
+          </sc-for>
+        </nav>
+        <a href="Trilhas.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 600">Todas as trilhas</a>
+      </aside>
+
+      <main style="flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px">
+          <h1 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 800; font-size: clamp(28px, 2.5vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{nome}}</h1>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button type="button" onClick="{{apresentar}}" style="min-height: 46px; padding: 0 16px; border: 2px solid #10182F; border-radius: 13px; background: transparent; color: #10182F; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Apresentar</button>
+            <button type="button" onClick="{{levar}}" style="min-height: 46px; padding: 0 16px; border: 2px solid #10182F; border-radius: 13px; background: transparent; color: #10182F; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Levar para o slide</button>
+          </div>
+        </div>
+
+        <sc-if value="{{e1}}" hint-placeholder-val="{{ false }}">
+          <section style="display: flex; flex-wrap: wrap; gap: 32px clamp(32px, 4vw, 80px); padding-top: 16px">
+            <div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+              <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.4vw, 40px); line-height: 1.12; text-wrap: balance">{{ideiaTit}}</h2>
+              <p style="margin: 0; font-size: 20px; max-width: 38em; text-wrap: pretty">{{ideia1}}</p>
+              <p style="margin: 0; font-size: 20px; max-width: 38em; text-wrap: pretty">{{ideia2}}</p>
+              <dl style="margin: 0; display: flex; flex-direction: column; gap: 10px; max-width: 42em">
+                <sc-for list="{{termos}}" as="t" hint-placeholder-count="3"><div><dt style="font-weight: 700">{{t.t}}</dt><dd style="margin: 0; color: #47506B; text-wrap: pretty">{{t.d}}</dd></div></sc-for>
+              </dl>
+              <button type="button" onClick="{{ir2}}" style="min-height: 52px; padding: 0 24px; border: 0; border-radius: 14px; background: #2A45E8; color: #FFFFFF; font-family: inherit; font-size: 18px; font-weight: 700; cursor: pointer">Ver funcionando</button>
+            </div>
+            <div style="flex: 1 1 380px; min-width: 0; max-width: 760px"><dc-import name="Capa" slug="{{slug}}" hint-size="100%,330px"></dc-import></div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{e2}}" hint-placeholder-val="{{ true }}">
+          <section style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+            <div style="flex: 999 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+              <form onSubmit="{{aplica}}" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px">
+                <label style="flex: 0 1 190px; display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 600">Exemplo
+                  <select value="{{pid}}" onChange="{{mPid}}" style="min-height: 44px; padding: 0 10px; border: 2px solid #8390B0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 16px"><sc-for list="{{presets}}" as="p" hint-placeholder-count="4"><option value="{{p.k}}">{{p.nome}}</option></sc-for></select>
+                </label>
+                <sc-for list="{{campos}}" as="c" hint-placeholder-count="1">
+                  <label style="flex: 1 1 {{c.w}}; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 600">{{c.rotulo}}
+                    <sc-if value="{{c.texto}}" hint-placeholder-val="{{ true }}"><input type="text" value="{{c.valor}}" onChange="{{c.muda}}" style="width: 100%; min-height: 44px; padding: 0 12px; box-sizing: border-box; border: 2px solid #8390B0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-size: 15px"></sc-if>
+                    <sc-if value="{{c.lista}}" hint-placeholder-val="{{ false }}"><select value="{{c.valor}}" onChange="{{c.muda}}" style="min-height: 44px; padding: 0 10px; border: 2px solid #8390B0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 16px"><sc-for list="{{c.opcoes}}" as="x" hint-placeholder-count="5"><option value="{{x.v}}">{{x.v}}</option></sc-for></select></sc-if>
+                  </label>
+                </sc-for>
+                <button type="submit" style="min-height: 44px; padding: 0 16px; border: 2px solid #10182F; border-radius: 12px; background: transparent; color: #10182F; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Usar</button>
+              </form>
+              <sc-if value="{{temErro}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 14px; border-radius: 12px; background: #FFE3EC; color: #8A1238; font-weight: 600">{{erro}}</p></sc-if>
+
+              <div tabIndex="0" onKeyDown="{{tecla}}" aria-label="Animação. Espaço reproduz ou pausa, setas mudam o passo, R reinicia." style="background: #10182F; color: #FFFFFF; border-radius: 24px; padding: 18px clamp(16px, 1.6vw, 32px); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+                <sc-if value="{{umPalco}}" hint-placeholder-val="{{ true }}"><dc-import name="Palco" visual="{{visual}}" tema="escuro" alt="{{alt}}" hint-size="100%,400px"></dc-import></sc-if>
+                <sc-if value="{{doisPalcos}}" hint-placeholder-val="{{ false }}"><dc-import name="PalcoDuplo" visual="{{visual}}" tema="escuro" alt="{{alt}}" hint-size="100%,400px"></dc-import></sc-if>
+                <p aria-live="polite" style="margin: 0; min-height: 54px; font-size: clamp(18px, 1.35vw, 24px); line-height: 1.4; text-wrap: pretty">{{texto}}</p>
+                <div style="display: flex; align-items: center; gap: 16px">
+                  <input type="range" aria-label="Linha do tempo" min="0" max="{{max}}" value="{{i}}" onChange="{{arrasta}}" style="flex: 1 1 0; min-width: 0; height: 30px; accent-color: #FFCB52">
+                  <span style="font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-size: 15px; color: #C9D1E8; white-space: nowrap">passo {{passo}} de {{total}}</span>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                  <button type="button" onClick="{{volta}}" style="min-height: 46px; padding: 0 14px; border: 1.5px solid #6C7AA3; border-radius: 12px; background: transparent; color: #FFFFFF; font-family: inherit; font-weight: 600; font-size: 16px; cursor: pointer">Anterior</button>
+                  <button type="button" onClick="{{prox}}" style="min-height: 46px; padding: 0 18px; border: 0; border-radius: 12px; background: #FFCB52; color: #10182F; font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer">Próximo passo</button>
+                  <button type="button" onClick="{{toca}}" style="min-height: 46px; padding: 0 14px; border: 1.5px solid #6C7AA3; border-radius: 12px; background: transparent; color: #FFFFFF; font-family: inherit; font-weight: 600; font-size: 16px; cursor: pointer">{{rotulo}}</button>
+                  <button type="button" onClick="{{zera}}" style="min-height: 46px; padding: 0 14px; border: 1.5px solid #6C7AA3; border-radius: 12px; background: transparent; color: #FFFFFF; font-family: inherit; font-weight: 600; font-size: 16px; cursor: pointer">Reiniciar</button>
+                  <select aria-label="Velocidade" value="{{vel}}" onChange="{{mudaVel}}" style="min-height: 46px; padding: 0 8px; border: 1.5px solid #6C7AA3; border-radius: 12px; background: #10182F; color: #FFFFFF; font-family: inherit; font-size: 16px"><option value="1400">Lenta</option><option value="800">Normal</option><option value="300">Rápida</option></select>
+                </div>
+              </div>
+            </div>
+
+            <aside style="flex: 1 1 clamp(300px, 25vw, 520px); min-width: 0; background: #FFFFFF; border: 1px solid #D8DEEB; border-radius: 24px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column">
+              <div role="group" aria-label="Painel de apoio" style="display: flex; border-bottom: 1px solid #D8DEEB">
+                <sc-for list="{{abas}}" as="b" hint-placeholder-count="2"><button type="button" onClick="{{b.pick}}" aria-pressed="{{b.on}}" style="flex: 1 1 0; min-height: 50px; border: 0; background: transparent; box-shadow: {{b.sh}}; color: {{b.fg}}; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">{{b.nome}}</button></sc-for>
+              </div>
+              <sc-if value="{{abaCod}}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; flex-direction: column; gap: 14px; padding: 12px 0 18px">
+                  <ol style="margin: 0; padding: 0; list-style: none; font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-size: clamp(14px, 0.95vw, 18px); line-height: 1.35">
+                    <sc-for list="{{linhas}}" as="l" hint-placeholder-count="10"><li aria-current="{{l.cur}}" style="display: flex; gap: 10px; padding: 4px 16px; background: {{l.bg}}; color: {{l.fg}}; font-weight: {{l.fw}}"><span style="width: 18px; flex: none; text-align: right">{{l.n}}</span><span style="min-width: 0; white-space: pre-wrap">{{l.t}}</span></li></sc-for>
+                  </ol>
+                  <div style="padding: 0 18px; display: flex; flex-direction: column; gap: 10px">
+                    <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 19px">Variáveis agora</h2>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{vars}}" as="x" hint-placeholder-count="4"><span style="padding: 3px 10px; border-radius: 8px; background: #EDF0F8; font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-size: 15px">{{x.k}} = <strong>{{x.v}}</strong></span></sc-for></div>
+                    <p style="margin: 0; color: #47506B; font-size: 16px">{{c}} comparações + {{w}} escritas = <strong style="color: #10182F">{{ops}} operações</strong></p>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{abaTutor}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px; background: #E6EAFD">
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <sc-for list="{{pedidos}}" as="p" hint-placeholder-count="3"><button type="button" onClick="{{p.faz}}" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{p.nome}}</button></sc-for>
+                  </div>
+                  <form onSubmit="{{pergunta}}" style="display: flex; flex-direction: column; gap: 8px">
+                    <label style="display: flex; flex-direction: column; gap: 4px; font-weight: 600">Sua pergunta sobre este passo
+                      <textarea rows="2" value="{{duvida}}" onChange="{{escreve}}" placeholder="Ex.: por que este valor mudou?" style="width: 100%; padding: 10px 12px; box-sizing: border-box; border: 2px solid #8390B0; border-radius: 12px; background: #FFFFFF; color: #10182F; font-family: inherit; font-size: 16px; line-height: 1.4; resize: vertical"></textarea>
+                    </label>
+                    <button type="submit" style="align-self: flex-start; min-height: 46px; padding: 0 20px; border: 0; border-radius: 12px; background: #2A45E8; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Perguntar</button>
+                  </form>
+                  <div aria-live="polite" style="display: flex; flex-direction: column; gap: 10px">
+                    <p style="margin: 0; white-space: pre-wrap; text-wrap: pretty">{{tutor}}</p>
+                    <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px"><sc-for list="{{pontos}}" as="q" hint-placeholder-count="0"><li>{{q.t}}</li></sc-for></ul>
+                    <sc-if value="{{temGerado}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{usaGerado}}" style="align-self: flex-start; min-height: 46px; padding: 0 18px; border: 2px solid #10182F; border-radius: 12px; background: transparent; color: #10182F; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Usar este caso</button></sc-if>
+                  </div>
+                </div>
+              </sc-if>
+            </aside>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{e3}}" hint-placeholder-val="{{ false }}">
+          <section style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+            <div style="flex: 999 1 480px; min-width: 0; background: #10182F; color: #FFFFFF; border-radius: 24px; padding: 24px clamp(16px, 1.6vw, 32px); box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+              <span style="font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-size: 15px; color: #C9D1E8">pergunta {{qn}} de {{qt}}</span>
+              <sc-if value="{{umPalcoQ}}" hint-placeholder-val="{{ true }}"><dc-import name="Palco" visual="{{qvisual}}" tema="escuro" alt="{{altQ}}" hint-size="100%,420px"></dc-import></sc-if>
+              <sc-if value="{{doisPalcosQ}}" hint-placeholder-val="{{ false }}"><dc-import name="PalcoDuplo" visual="{{qvisual}}" tema="escuro" alt="{{altQ}}" hint-size="100%,420px"></dc-import></sc-if>
+              <p style="margin: 0; min-height: 54px; font-size: clamp(18px, 1.35vw, 24px); text-wrap: pretty">{{qagora}}</p>
+            </div>
+            <div style="flex: 1 1 clamp(320px, 30vw, 560px); min-width: 0; background: #FFFFFF; border: 1px solid #D8DEEB; border-radius: 24px; padding: clamp(20px, 2vw, 36px); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 16px">
+              <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.15">{{qtit}}</h2>
+              <sc-for list="{{qopcoes}}" as="q" hint-placeholder-count="3"><button type="button" onClick="{{q.pick}}" style="min-height: 56px; padding: 12px 16px; border: 2px solid {{q.bd}}; border-radius: 14px; background: {{q.bg}}; color: #10182F; font-family: inherit; font-size: 17px; line-height: 1.35; text-align: left; cursor: pointer">{{q.t}}</button></sc-for>
+              <sc-if value="{{qFechada}}" hint-placeholder-val="{{ false }}">
+                <p role="status" style="margin: 0; padding: 14px 16px; border-radius: 14px; background: {{qfb}}; text-wrap: pretty">{{qresp}}</p>
+                <button type="button" onClick="{{qProx}}" style="align-self: flex-start; min-height: 50px; padding: 0 22px; border: 0; border-radius: 13px; background: #10182F; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">{{qbotao}}</button>
+              </sc-if>
+              <p style="margin: 0; color: #47506B">{{placar}}</p>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{e4}}" hint-placeholder-val="{{ false }}">
+          <section style="display: flex; flex-direction: column; gap: 24px; padding-top: 8px">
+            <div style="display: flex; flex-wrap: wrap; gap: 24px clamp(32px, 4vw, 72px)">
+              <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+                <h2 style="margin: 0; font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: clamp(28px, 2.4vw, 40px); line-height: 1.12; text-wrap: balance">{{custoTit}}</h2>
+                <p style="margin: 0; font-size: 19px; text-wrap: pretty">{{custoTxt}}</p>
+                <dl style="margin: 0; display: flex; flex-direction: column">
+                  <sc-for list="{{casos}}" as="k" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #C4CDE0"><dt>{{k.n}}</dt><dd style="margin: 0; font-family: 'Atkinson Hyperlegible Mono', Consolas, monospace; font-weight: 600; text-align: right">{{k.v}}</dd></div></sc-for>
+                </dl>
+              </div>
+              <figure style="flex: 1 1 460px; min-width: 0; margin: 0; background: #FFFFFF; border: 1px solid #D8DEEB; border-radius: 24px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+                <figcaption style="font-weight: 700">Operações medidas no laboratório, por tamanho da entrada</figcaption>
+                <div style="display: flex; align-items: flex-end; gap: clamp(6px, 1.4vw, 22px); height: clamp(220px, 34vh, 420px); border-bottom: 2px solid #C4CDE0">
+                  <sc-for list="{{custo}}" as="k" hint-placeholder-count="6"><div style="flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px"><span style="font-size: 15px; font-weight: 600">{{k.v}}</span><div style="width: 100%; max-width: 56px; flex: 0 0 {{k.h}}; background: #2A45E8; border-radius: 4px 4px 0 0"></div></div></sc-for>
+                </div>
+                <div style="display: flex; gap: clamp(6px, 1.4vw, 22px); font-size: 15px; color: #47506B"><sc-for list="{{custo}}" as="k" hint-placeholder-count="6"><span style="flex: 1 1 0; text-align: center">{{k.n}}</span></sc-for></div>
+              </figure>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px">
+              <a href="{{seguinteHref}}" style="min-height: 52px; padding: 0 24px; border-radius: 14px; background: #2A45E8; color: #FFFFFF; display: flex; align-items: center; font-weight: 700; text-decoration: none">Concluir e ir para {{seguinteNome}}</a>
+              <a href="Arena.dc.html" style="min-height: 52px; padding: 0 22px; box-sizing: border-box; border: 2px solid #10182F; border-radius: 14px; color: #10182F; display: flex; align-items: center; font-weight: 700; text-decoration: none">Comparar na Arena</a>
+            </div>
+          </section>
+        </sc-if>
+      </main>
+    </div>
+
+    <sc-if value="{{aberto}}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-label="{{rotDialogo}}" style="position: absolute; inset: 0; z-index: 5; min-height: 100vh; box-sizing: border-box; padding: 12px clamp(16px, 2vw, 40px) 24px; background: {{fundoDialogo}}; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; color: {{fgDialogo}}">
+          <span style="font-family: 'Gabarito', 'Segoe UI', sans-serif; font-weight: 700; font-size: 24px">{{rotDialogo}}</span>
+          <button type="button" onClick="{{fechar}}" style="min-height: 46px; padding: 0 18px; border: 2px solid {{fgDialogo}}; border-radius: 13px; background: transparent; color: {{fgDialogo}}; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">Voltar para a aula</button>
+        </div>
+        <sc-if value="{{emApresentacao}}" hint-placeholder-val="{{ false }}"><div style="width: min(100%, calc((100vh - 96px) * 16 / 9)); margin: 0 auto"><dc-import name="Slide" slug="{{slug}}" entrada="{{entrada}}" inicio="{{inicio}}" hint-size="100%,700px"></dc-import></div></sc-if>
+        <sc-if value="{{emMontagem}}" hint-placeholder-val="{{ false }}"><dc-import name="Montador" slug="{{slug}}" hint-size="100%,900px"></dc-import></sc-if>
+      </div>
+    </sc-if>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"slug":{"editor":"enum","options":["bubble-sort","merge-sort","quick-sort","linear-search","binary-search","jump-search","bfs","dfs","dijkstra","fibonacci-dp","knapsack-01","lcs"],"default":"bubble-sort","section":"Conteúdo"},"etapa":{"editor":"int","default":2,"min":1,"max":4,"section":"Estado"},"conteudo":{"editor":"enum","options":["completo","hoje"],"default":"completo","section":"Conteúdo"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.atual = '';
+this.state = { et: Number(props.etapa ?? 2), i: 5, on: false, vel: '800', pid: 0, vals: {}, erro: '', aba: 0, duvida: '', resp: null, q: 0, r: null, ok: 0, fim: false, dialogo: '' };
+}
+componentDidMount() { if (!window.LabMotor) this.aguarda = setInterval(() => { if (window.LabMotor) { clearInterval(this.aguarda); this.forceUpdate(); } }, 80); }
+componentWillUnmount() { clearInterval(this.aguarda); this.stop(); }
+stop() { clearInterval(this.timer); this.timer = null; }
+prepara() {
+const M = window.LabMotor, slug = this.props.slug ?? 'bubble-sort';
+if (slug === this.atual) return;
+this.atual = slug; this.mod = M.get(slug); this.stop();
+this.entrada = this.mod.presets[0].input;
+this.r = M.exec(slug, this.entrada);
+this.Q = M.perguntas(this.r.steps);
+this.pontos = M.bench(this.mod.category).find((b) => b.slug === slug).points;
+}
+carrega(input, pid, extra) {
+const r = window.LabMotor.exec(this.atual, input);
+this.stop();
+if (!r.ok) { this.setState({ erro: r.error, on: false }); return; }
+this.entrada = input; this.r = r;
+this.setState({ pid, vals: {}, erro: '', i: 0, on: false, resp: null, ...extra });
+}
+play(vel) {
+this.stop();
+this.timer = setInterval(() => {
+const k = this.state.i + 1;
+if (k >= this.r.steps.length) { this.stop(); this.setState({ on: false }); } else this.setState({ i: k });
+}, Number(vel));
+}
+renderVals() {
+const M = window.LabMotor, st = this.state;
+if (!M) return { pronto: false, esperando: true };
+this.prepara();
+const slug = this.atual, mod = this.mod, S = this.r.steps, last = S.length - 1, i = Math.min(st.i, last), s = S[i];
+const go = (k) => { this.stop(); this.setState({ i: Math.max(0, Math.min(last, k)), on: false }); };
+const tab = (n) => { this.stop(); this.setState({ et: n, on: false }); };
+const toca = () => {
+if (st.on) { this.stop(); this.setState({ on: false }); return; }
+this.setState({ on: true, i: i === last ? 0 : i });
+this.play(st.vel);
+};
+const t = M.trilhaDe(slug), aulas = M.catalogo(t.id, (this.props.conteudo ?? 'completo') === 'hoje'), pos = aulas.findIndex((m) => m.slug === slug), tp = M.trilhas.findIndex((x) => x.id === t.id);
+const proxAula = aulas.slice(pos + 1).find((m) => m.pronto), ordem = M.trilhas.map((_, k) => M.trilhas[(tp + 1 + k) % M.trilhas.length]), proxTrilha = ordem.find((x) => M.catalogo(x.id, true).length > 0);
+const campos = M.campos(this.entrada), val = (c) => (st.vals[c.id] === undefined ? c.valor : st.vals[c.id]);
+const pede = (modo, texto) => { const r = M.tutor(slug, modo, texto, S, i); this.setState({ resp: r, aba: 1 }); };
+const id = M.ideias[slug], P = this.pontos, p0 = P[0], p1 = P[P.length - 1], topo = Math.max(1, ...P.map((p) => p.operations));
+const vezes = (a) => a.toFixed(1).replace('.', ',');
+const q = this.Q[st.q], ult = st.q >= this.Q.length - 1;
+const cx = mod.complexity;
+return {
+pronto: true, esperando: false, slug, nome: M.nome(slug), e1: st.et === 1, e2: st.et === 2, e3: st.et === 3, e4: st.et === 4, ir2: () => tab(2),
+etapas: ['Ideia', 'Passo a passo', 'Sua vez', 'Custo'].map((nome, k) => { const on = st.et === k + 1; return { n: k + 1, nome, cur: on ? 'step' : undefined, bg: on ? '#10182F' : '#FFFFFF', fg: on ? '#FFFFFF' : '#10182F', bd: on ? '#10182F' : '#D8DEEB', pick: () => tab(k + 1) }; }),
+trilhaNome: t.nome, trilhaHref: t.href,
+irmas: aulas.map((m) => ({ nome: m.nome, href: m.href, cur: m.slug === slug ? 'page' : undefined, cor: m.slug === slug ? '#2A45E8' : '#D8DEEB', fw: m.slug === slug ? 700 : 400 })),
+ideiaTit: id[0], ideia1: id[1], ideia2: id[2], termos: id[3].map((x) => ({ t: x[0], d: x[1] })).concat([{ t: 'O que nunca deixa de ser verdade', d: mod.invariant }]),
+pid: String(st.pid), presets: mod.presets.map((p, k) => ({ k: String(k), nome: p.label })).concat(st.pid < 0 ? [{ k: '-1', nome: 'Seu exemplo' }] : []),
+mPid: (e) => { const k = Number(e.target.value); if (k >= 0) this.carrega(mod.presets[k].input, k); },
+campos: campos.map((c) => ({ rotulo: c.rotulo, valor: val(c), w: c.w + 'px', texto: !c.opcoes, lista: !!c.opcoes, opcoes: (c.opcoes || []).map((v) => ({ v })), muda: (e) => this.setState({ vals: { ...st.vals, [c.id]: e.target.value } }) })),
+aplica: (e) => {
+e.preventDefault();
+const v = {}; campos.forEach((c) => { v[c.id] = val(c); });
+const r = M.aplicar(this.entrada, v);
+if (!r.ok) this.setState({ erro: r.error }); else this.carrega(r.value, -1, { erro: r.warning || '' });
+},
+erro: st.erro, temErro: !!st.erro,
+visual: s.visual, umPalco: s.visual.kind !== 'duplo', doisPalcos: s.visual.kind === 'duplo', umPalcoQ: q.visual.kind !== 'duplo', doisPalcosQ: q.visual.kind === 'duplo', alt: 'clamp(240px, calc(100vh - 440px), 900px)', altQ: 'clamp(240px, calc(100vh - 320px), 900px)', texto: i === last ? s.narration + ' ' + M.resumo(this.r.outcome) : s.narration, i, max: last, passo: i + 1, total: S.length,
+arrasta: (e) => go(Number(e.target.value)), volta: () => go(i - 1), prox: () => go(i + 1), zera: () => go(0), rotulo: st.on ? 'Pausar' : 'Reproduzir', toca,
+vel: st.vel, mudaVel: (e) => { this.setState({ vel: e.target.value }); if (st.on) this.play(e.target.value); },
+tecla: (e) => {
+const tag = e.target ? e.target.tagName : '';
+if (tag === 'INPUT' || tag === 'SELECT') return;
+if (e.key === 'ArrowRight') { e.preventDefault(); go(i + 1); }
+else if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); }
+else if (e.key === ' ' && tag !== 'BUTTON') { e.preventDefault(); toca(); }
+else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); go(0); }
+},
+abaCod: st.aba === 0, abaTutor: st.aba === 1,
+abas: ['Código', 'Tutor'].map((nome, k) => ({ nome, on: st.aba === k, fg: st.aba === k ? '#10182F' : '#47506B', sh: st.aba === k ? 'inset 0 -3px 0 #2A45E8' : 'none', pick: () => this.setState({ aba: k }) })),
+linhas: mod.pseudocode.map((x, k) => { const on = s.activeLine === k + 1; return { n: k + 1, t: x, cur: on ? 'step' : undefined, bg: on ? '#2A45E8' : 'transparent', fg: on ? '#FFFFFF' : '#10182F', fw: on ? 600 : 400 }; }),
+vars: Object.keys(s.variables).map((k) => ({ k, v: s.variables[k] === null ? '∞' : String(s.variables[k]) })),
+c: s.metrics.comparisons, w: s.metrics.writes, ops: s.metrics.totalOperations,
+pedidos: [{ nome: 'Explicar este passo', faz: () => pede('explain', '') }, { nome: 'E se a entrada dobrar?', faz: () => pede('counterfactual', '') }, { nome: 'Gerar um caso difícil', faz: () => pede('generate-input', '') }],
+duvida: st.duvida, escreve: (e) => this.setState({ duvida: e.target.value }), pergunta: (e) => { e.preventDefault(); if (st.duvida.trim()) pede('explain', st.duvida.trim()); },
+tutor: st.resp ? st.resp.texto : 'Pergunte com suas palavras ou escolha um pedido. A resposta usa o passo ' + (i + 1) + ', que está na tela.',
+pontos: st.resp ? st.resp.pontos.map((x) => ({ t: x })) : [], temGerado: !!(st.resp && st.resp.gerado), usaGerado: () => this.carrega(st.resp.gerado.input, -1, { aba: 0 }),
+qn: st.q + 1, qt: this.Q.length, qvisual: st.r === null ? q.visual : q.depois, qagora: q.agora,
+qtit: st.fim ? 'Você acertou ' + st.ok + ' de ' + this.Q.length : 'O que acontece no próximo passo?',
+qopcoes: st.fim ? [] : q.opcoes.map((x, k) => ({ t: x, bd: st.r === null ? '#C4CDE0' : k === q.certa ? '#12724A' : k === st.r ? '#B5791A' : '#C4CDE0', bg: st.r === null ? '#FFFFFF' : k === q.certa ? '#D3F3E1' : k === st.r ? '#FFE9B8' : '#FFFFFF', pick: () => { if (st.r === null) this.setState({ r: k, ok: st.ok + (k === q.certa ? 1 : 0) }); } })),
+qFechada: st.r !== null || st.fim, qfb: st.fim ? '#E6EAFD' : st.r === q.certa ? '#D3F3E1' : '#FFE9B8',
+qresp: st.fim ? 'Agora veja quanto este algoritmo custa quando a entrada cresce.' : st.r === q.certa ? 'Isso mesmo.' : 'Quase. O próximo passo é: ' + q.opcoes[q.certa],
+qbotao: st.fim ? 'Ir para Custo' : ult ? 'Ver resultado' : 'Próxima pergunta',
+qProx: () => { if (st.fim) tab(4); else if (ult) this.setState({ fim: true }); else this.setState({ q: st.q + 1, r: null }); },
+placar: st.fim ? '' : 'Acertos até agora: ' + st.ok,
+custoTit: 'De ' + p0.size + ' para ' + p1.size + ', o trabalho cresce ' + vezes(p1.operations / Math.max(1, p0.operations)) + ' vezes',
+custoTxt: 'O tamanho da entrada cresceu ' + vezes(p1.size / p0.size) + ' vezes. A notação abaixo diz como as operações acompanham esse crescimento. Ela não conta segundos.',
+casos: [['Melhor caso', cx.best], ['Caso médio', cx.average], ['Pior caso', cx.worst], ['Memória extra', cx.space]].concat(cx.stable === undefined ? [] : [['Estável', cx.stable ? 'sim' : 'não']]).map((x) => ({ n: x[0], v: x[1] })),
+custo: P.map((p) => ({ n: p.size, v: p.operations.toLocaleString('pt-BR'), h: Math.max(1, p.operations / topo * 86) + '%' })),
+seguinteHref: proxAula ? proxAula.href : proxTrilha.href, seguinteNome: proxAula ? proxAula.nome : proxTrilha.nome,
+apresentar: () => { this.stop(); this.setState({ dialogo: 'apresentar', on: false }); }, levar: () => { this.stop(); this.setState({ dialogo: 'levar', on: false }); }, fechar: () => this.setState({ dialogo: '' }),
+aberto: st.dialogo !== '', emApresentacao: st.dialogo === 'apresentar', emMontagem: st.dialogo === 'levar', entrada: this.entrada, inicio: i,
+rotDialogo: st.dialogo === 'levar' ? 'Levar para o slide' : 'Modo apresentação', fundoDialogo: st.dialogo === 'levar' ? '#F4F6FB' : '#0A0F1F', fgDialogo: st.dialogo === 'levar' ? '#10182F' : '#FFFFFF'
+};
+}
+}
+</script>
+</body>
+</html>
