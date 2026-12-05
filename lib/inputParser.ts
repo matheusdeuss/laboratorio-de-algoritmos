@@ -310,6 +310,9 @@ export function parseActivitiesInput(raw: string): ParseResult<AlgorithmInput> {
     }
     activities.push({ name: (match[1] ?? "").trim(), start, end });
   }
+  if (activities.length === 0) {
+    return { ok: false, error: "Informe pelo menos uma atividade no formato Nome:início-fim (ex.: A:1-4, B:3-5)." };
+  }
   if (activities.length > MAX_ACTIVITIES) return { ok: false, error: `Use no máximo ${MAX_ACTIVITIES} atividades.` };
   return { ok: true, value: { kind: "activities", activities } };
 }

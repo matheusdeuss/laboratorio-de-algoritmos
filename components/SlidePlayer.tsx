@@ -37,8 +37,17 @@ export function SlidePlayer({
   focar = false,
 }: SlidePlayerProps): React.ReactNode {
   const moldura = useRef<HTMLElement>(null);
+  const teclaRef = useRef<(event: KeyboardEvent | React.KeyboardEvent) => void>(
+    () => {}
+  );
   useEffect(() => {
     if (focar) moldura.current?.focus();
+  }, [focar]);
+  useEffect(() => {
+    if (!focar) return;
+    const ouvir = (event: KeyboardEvent): void => teclaRef.current(event);
+    window.addEventListener("keydown", ouvir);
+    return () => window.removeEventListener("keydown", ouvir);
   }, [focar]);
   const ultimo = Math.max(0, steps.length - 1);
   const [indice, setIndice] = useState(() =>
@@ -141,11 +150,15 @@ export function SlidePlayer({
     setTocando(true);
   }
 
-  function tecla(event: React.KeyboardEvent): void {
+  function processarTecla(event: KeyboardEvent | React.KeyboardEvent): void {
     const alvo = event.target;
+    if (alvo instanceof HTMLElement && alvo.closest("input, select, textarea")) {
+      return;
+    }
     if (
+      event.key === " " &&
       alvo instanceof HTMLElement &&
-      alvo.closest("input, select, textarea, button, a")
+      alvo.closest("button, a")
     ) {
       return;
     }
@@ -163,6 +176,13 @@ export function SlidePlayer({
       event.preventDefault();
       irPara(0);
     }
+  }
+
+  teclaRef.current = processarTecla;
+
+  function tecla(event: React.KeyboardEvent): void {
+    if (focar) return;
+    processarTecla(event);
   }
 
   const mostraTexto = espera || narracao;
@@ -207,9 +227,20 @@ export function SlidePlayer({
             <ol
               className="slide-codigo"
               style={{
-                fontSize: `${Math.min(
-                  1.35,
-                  15.5 / Math.max(1, pseudocodigo.length)
+                fontSize: `${Math.max(
+                  0.85,
+                  Math.min(
+                    1.25,
+                    17 /
+                      Math.max(
+                        1,
+                        pseudocodigo.reduce(
+                          (soma, linha) =>
+                            soma + Math.max(1, Math.ceil(linha.length / 34)),
+                          0
+                        )
+                      )
+                  )
                 )}cqw`,
               }}
             >

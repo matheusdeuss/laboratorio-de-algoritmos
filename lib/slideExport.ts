@@ -598,7 +598,7 @@ function proximo(){parar();const ultimo=D.steps.length-1;if(i===ultimo){vai(0);r
 function anterior(){if(espera){espera=false;desenha();return}vai(i-1)}
 function tocar(){if(timer!==null){parar();desenha();return}if(i>=D.steps.length-1)i=0;if(espera){espera=false;i=Math.min(D.steps.length-1,i+1)}timer=setInterval(()=>{if(i>=D.steps.length-1||espera){parar();desenha();return}if(D.perguntar&&D.steps[i].pergunta){espera=true;parar();desenha();return}i++;desenha()},900);desenha()}
 document.getElementById('anterior').addEventListener('click',anterior);avancar.addEventListener('click',proximo);reproduzir.addEventListener('click',tocar);document.getElementById('reiniciar').addEventListener('click',()=>vai(0));
-document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.closest&&t.closest('button,input,select,textarea,a'))return;if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();proximo()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();anterior()}else if(e.key==='r'||e.key==='R'){e.preventDefault();vai(0)}});
+document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.closest&&t.closest('input,select,textarea'))return;if(e.key===' '&&t&&t.closest&&t.closest('button,a'))return;if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();proximo()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();anterior()}else if(e.key==='r'||e.key==='R'){e.preventDefault();vai(0)}});
 desenha();
 </script>
 </body>

@@ -64,7 +64,7 @@
   container-type: inline-size;
   width: 100%;
   aspect-ratio: 16 / 9;
-  min-height: 360px;
+  min-height: 400px;
   padding: 2.4cqw 2.8cqw;
   display: flex;
   flex-direction: column;
@@ -98,6 +98,11 @@
 .hero-slide-palco {
   flex: 1 1 0;
   min-height: 0;
+  overflow: hidden;
+}
+
+.hero-slide-palco > .palco {
+  height: 100% !important;
 }
 
 .hero-slide > p {
@@ -1718,7 +1723,28 @@
   }
 
   .hero-slide {
-    min-height: 320px;
+    aspect-ratio: auto;
+    min-height: 0;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .hero-slide > header h2 {
+    font-size: 22px;
+  }
+
+  .hero-slide > header span {
+    font-size: 13px;
+  }
+
+  .hero-slide-palco {
+    flex: none;
+    height: 220px;
+  }
+
+  .hero-slide > p {
+    min-height: 0;
+    font-size: 15px;
   }
 
   .hero-slide-controles button {
@@ -2098,6 +2124,7 @@
   min-height: 0;
   display: flex;
   gap: 2.4cqw;
+  overflow: hidden;
 }
 .slide-palco {
   flex: 1 1 0;
@@ -2110,17 +2137,19 @@
 .slide-codigo {
   flex: 0 0 33cqw;
   min-width: 0;
+  max-height: 100%;
+  overflow-y: auto;
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   font-family: var(--fonte-mono);
-  line-height: 1.3;
+  line-height: 1.25;
 }
 .slide-codigo li {
-  padding: 0.42cqw 1cqw;
+  padding: 0.26cqw 0.85cqw;
   border-radius: 0.7cqw;
   white-space: pre-wrap;
 }

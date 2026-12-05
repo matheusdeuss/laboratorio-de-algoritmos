@@ -2,8 +2,11 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  evaluateArenaVerdict,
   getArenaModule,
+  getArenaPresets,
   getArenaProblems,
+  normalizeArenaInput,
   type ArenaProblem,
 } from "../lib/arena";
 import { getLessonName } from "../lib/catalog";
@@ -94,9 +97,15 @@ export function ArenaExperience(): React.ReactNode {
 
   const modA = getArenaModule(aSlug) ?? modulos[0];
   const modB = getArenaModule(bSlug) ?? modulos.find((mod) => mod.slug !== modA?.slug);
-  const presets = modA?.presets ?? [];
+  const presets = useMemo(
+    () => (modA && modB ? getArenaPresets(modA, modB) : modA?.presets ?? []),
+    [modA, modB]
+  );
   const preset = presets[Math.min(presetIndice, Math.max(0, presets.length - 1))];
-  const entrada = preset?.input;
+  const entrada = useMemo(
+    () => (modA && modB && preset ? normalizeArenaInput(modA, modB, preset.input) : preset?.input),
+    [modA, modB, preset]
+  );
 
   const resultadoA = useMemo(
     () => (modA && entrada ? resultadoDo(modA.slug, entrada) : null),
@@ -202,11 +211,17 @@ export function ArenaExperience(): React.ReactNode {
     }
   }
 
-  const empate = totalA === totalB;
-  const vencedor = totalA <= totalB ? modA : modB;
-  const perdedor = totalA <= totalB ? modB : modA;
-  const totalVencedor = Math.min(totalA, totalB);
-  const totalPerdedor = Math.max(totalA, totalB);
+  const verdict =
+    resultadoA?.ok && resultadoB?.ok
+      ? evaluateArenaVerdict(
+          modA,
+          resultadoA.trace.outcome,
+          totalA,
+          modB,
+          resultadoB.trace.outcome,
+          totalB
+        )
+      : null;
 
   return (
     <main className="arena-pagina">
@@ -345,20 +360,31 @@ export function ArenaExperience(): React.ReactNode {
               aria-live="polite"
             >
               <h2>
-                {!acabou
+                {!acabou || !verdict
                   ? "Quem você acha que vence?"
-                  : empate
-                    ? `Empate: ${totalA} operações cada`
-                    : `${nomeDoModulo(vencedor.slug)} venceu com ${totalVencedor} operações`}
+                  : verdict.kind === "only-solved"
+                    ? `${nomeDoModulo(verdict.winner.slug)} venceu (único que resolveu)`
+                    : verdict.kind === "neither-solved"
+                      ? "Nenhum dos dois encontrou solução"
+                      : verdict.kind === "tie"
+                        ? `Empate: ${verdict.total} operações cada`
+                        : `${nomeDoModulo(verdict.winner.slug)} venceu com ${verdict.winnerOps} operações`}
               </h2>
               <p>
-                {!acabou
+                {!acabou || !verdict
                   ? "Dê o seu palpite. Depois troque a entrada e veja se o resultado muda."
-                  : empate
-                    ? "Nesta entrada os dois fazem o mesmo trabalho. Troque a entrada e compare de novo."
-                    : `${nomeDoModulo(perdedor.slug)} precisou de ${totalPerdedor}. Troque a entrada e veja se o resultado se mantém.`}
+                  : verdict.kind === "only-solved"
+                    ? `${nomeDoModulo(verdict.winner.slug)} resolveu em ${verdict.winnerOps} operações. ${nomeDoModulo(verdict.loser.slug)} fez ${verdict.loserOps}, mas não fechou uma solução válida para esta entrada.`
+                    : verdict.kind === "neither-solved"
+                      ? `Nesta entrada não há solução válida para nenhum dos dois (${nomeDoModulo(modA.slug)}: ${verdict.totalA}; ${nomeDoModulo(modB.slug)}: ${verdict.totalB} operações).`
+                      : verdict.kind === "tie"
+                        ? "Nesta entrada os dois fazem o mesmo trabalho. Troque a entrada e compare de novo."
+                        : `${nomeDoModulo(verdict.loser.slug)} precisou de ${verdict.loserOps}. Troque a entrada e veja se o resultado se mantém.`}
               </p>
-              {acabou && respostaA !== respostaB ? (
+              {acabou &&
+              verdict &&
+              (verdict.kind === "won" || verdict.kind === "tie") &&
+              respostaA !== respostaB ? (
                 <p>
                   <strong>As respostas não são iguais.</strong> {nomeDoModulo(modA.slug)}: {respostaA}{" "}
                   {nomeDoModulo(modB.slug)}: {respostaB} Menos operações não garante a melhor resposta.

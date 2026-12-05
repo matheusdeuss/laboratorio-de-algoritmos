@@ -1,6 +1,6 @@
 # Status da v2
 
-Atualizado em 04/12/2026, branch `feat/v2-plataforma`. A v2 ainda não está na `main` nem em produção.
+Atualizado em 05/12/2026, branch `feat/v2-plataforma`. A v2 ainda não está na `main` nem em produção. Falhas de QA F1–F4 corrigidas; F5 (Desafios) mantido abaixo como pendência futura.
 
 ## Pronto
 

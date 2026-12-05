@@ -257,7 +257,7 @@ export function buildLocalTutorResponse(
     const generated = synthesizeInputFromPrompt(mod, question);
     return {
       engine: "local-pedagogical",
-      answer: `Preparei o cenário **"${generated.label}"** para **${mod.name}**. Clique em *Aplicar entrada gerada* abaixo para carregar o caso diretamente no visualizador e inspecionar o passo a passo.`,
+      answer: `Preparei o cenário **"${generated.label}"** para **${mod.name}**. Clique em *Usar este caso* abaixo para carregar o caso diretamente no visualizador e inspecionar o passo a passo.`,
       highlights: [
         `Complexidade no pior caso: ${mod.complexity.worst}`,
         `Invariante monitorada: ${mod.invariant}`,

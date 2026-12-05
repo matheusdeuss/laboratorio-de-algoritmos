@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  parseActivitiesInput,
   parseFibInput,
   parseKnapsackInput,
   parseLcsInput,
@@ -10,6 +11,14 @@ import {
   parseTargetNumber,
   MAX_ARRAY_ITEMS,
 } from "../lib/inputParser";
+import {
+  evaluateArenaVerdict,
+  getArenaModule,
+  getArenaPresets,
+  normalizeArenaInput,
+} from "../lib/arena";
+import { summarizeOutcome } from "../lib/lesson";
+import { gerarSlideHtml } from "../lib/slideExport";
 import { MAX_TRACE_STEPS, runAlgorithmSafely } from "../lib/runner";
 import { buildLocalTutorResponse } from "../lib/aiTutorEngine";
 import type { AlgorithmModule } from "../lib/types";
@@ -245,4 +254,90 @@ test("Tutor local gera entrada e recusa pergunta livre sem rede", () => {
   });
   assert.match(unsupportedQuestion.answer, /não responde perguntas livres/);
   assert.doesNotMatch(unsupportedQuestion.answer, /Respondendo diretamente/);
+  assert.match(localTutor.answer, /Usar este caso/);
+  assert.doesNotMatch(localTutor.answer, /Aplicar entrada gerada/);
+});
+
+test("parseActivitiesInput recusa lista vazia com mensagem clara", () => {
+  const empty = parseActivitiesInput("");
+  assert.equal(empty.ok, false);
+  const spaces = parseActivitiesInput("   \n  ");
+  assert.equal(spaces.ok, false);
+});
+
+test("Arena busca usa entrada ordenada coerente e respostas iguais entre Linear e Binária", () => {
+  const linear = getArenaModule("linear-search");
+  const binary = getArenaModule("binary-search");
+  assert.ok(linear && binary);
+
+  const presets = getArenaPresets(linear, binary);
+  assert.ok(presets.length >= 3);
+
+  for (const preset of presets) {
+    const input = normalizeArenaInput(linear, binary, preset.input);
+    const resA = runAlgorithmSafely(linear, input);
+    const resB = runAlgorithmSafely(binary, input);
+    assert.equal(resA.ok, true);
+    assert.equal(resB.ok, true);
+    if (resA.ok && resB.ok) {
+      assert.equal(
+        summarizeOutcome(resA.trace.outcome),
+        summarizeOutcome(resB.trace.outcome)
+      );
+    }
+  }
+});
+
+test("Arena não declara vencedor algoritmo que falhou em resolver o problema (troco 3 e 4 para 6)", () => {
+  const greedy = getArenaModule("troco-guloso");
+  const dp = getArenaModule("troco-minimo");
+  assert.ok(greedy && dp);
+
+  const input = { kind: "coins" as const, coins: [3, 4], amount: 6 };
+  const resGreedy = runAlgorithmSafely(greedy, input);
+  const resDp = runAlgorithmSafely(dp, input);
+  assert.equal(resGreedy.ok, true);
+  assert.equal(resDp.ok, true);
+  if (resGreedy.ok && resDp.ok) {
+    const verdict = evaluateArenaVerdict(
+      greedy,
+      resGreedy.trace.outcome,
+      resGreedy.trace.totalOperations,
+      dp,
+      resDp.trace.outcome,
+      resDp.trace.totalOperations
+    );
+    assert.equal(verdict.kind, "only-solved");
+    if (verdict.kind === "only-solved") {
+      assert.equal(verdict.winner.slug, "troco-minimo");
+      assert.equal(verdict.loser.slug, "troco-guloso");
+    }
+  }
+});
+
+test("Slide HTML exportado mantém setas/PageDown ativos mesmo com foco em botão", () => {
+  const mod = getArenaModule("bubble-sort");
+  assert.ok(mod);
+  const res = runAlgorithmSafely(mod, mod.presets[0].input);
+  assert.equal(res.ok, true);
+  if (res.ok) {
+    const html = gerarSlideHtml({
+      slug: mod.slug,
+      nome: mod.name,
+      pseudocodigo: mod.pseudocode,
+      steps: res.trace.steps,
+      outcome: res.trace.outcome,
+      inicio: 0,
+      opcoes: {
+        tema: "escuro",
+        formato: "inteiro",
+        codigo: true,
+        narracao: true,
+        controles: true,
+        perguntar: true,
+      },
+    });
+    assert.doesNotMatch(html, /closest\('button,input,select,textarea,a'\)\)return/);
+    assert.match(html, /e\.key===' '&&t&&t\.closest&&t\.closest\('button,a'\)/);
+  }
 });

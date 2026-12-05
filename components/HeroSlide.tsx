@@ -41,7 +41,15 @@ export function HeroSlide({
   }
 
   function tecla(event: React.KeyboardEvent): void {
-    if (event.target instanceof HTMLElement && event.target.closest("button")) {
+    const alvo = event.target;
+    if (alvo instanceof HTMLElement && alvo.closest("input, select, textarea")) {
+      return;
+    }
+    if (
+      event.key === " " &&
+      alvo instanceof HTMLElement &&
+      alvo.closest("button, a")
+    ) {
       return;
     }
     if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === " ") {
@@ -73,7 +81,7 @@ export function HeroSlide({
         <Palco
           visual={atual.visual}
           tema="escuro"
-          alt="clamp(240px, 30vw, 440px)"
+          alt="100%"
         />
       </div>
       <p aria-live="polite">

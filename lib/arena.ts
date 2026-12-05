@@ -1,5 +1,10 @@
 import { getAlgorithmBySlug, getAllAlgorithms } from "./registry";
-import type { AlgorithmInput, AlgorithmModule } from "./types";
+import type {
+  AlgorithmInput,
+  AlgorithmModule,
+  AlgorithmOutcome,
+  AlgorithmPreset,
+} from "./types";
 
 export interface ArenaProblem {
   readonly id: string;
@@ -81,4 +86,130 @@ export function mesmaEntrada(
 ): boolean {
   if (a.inputKind !== b.inputKind) return false;
   return JSON.stringify(entradaA) === JSON.stringify(entradaB);
+}
+
+const REQUIRES_SORTED_SEARCH = new Set(["binary-search", "jump-search"]);
+
+/** Escolhe presets compatíveis com as pré-condições dos dois algoritmos. */
+export function getArenaPresets(
+  modA: AlgorithmModule,
+  modB: AlgorithmModule
+): readonly AlgorithmPreset[] {
+  if (
+    modA.inputKind === "searching" &&
+    !REQUIRES_SORTED_SEARCH.has(modA.slug) &&
+    REQUIRES_SORTED_SEARCH.has(modB.slug)
+  ) {
+    return modB.presets;
+  }
+  return modA.presets;
+}
+
+/** Garante que ambos os algoritmos recebam a mesma entrada já válida para suas pré-condições. */
+export function normalizeArenaInput(
+  modA: AlgorithmModule,
+  modB: AlgorithmModule,
+  input: AlgorithmInput
+): AlgorithmInput {
+  if (
+    input.kind === "searching" &&
+    (REQUIRES_SORTED_SEARCH.has(modA.slug) ||
+      REQUIRES_SORTED_SEARCH.has(modB.slug))
+  ) {
+    return {
+      ...input,
+      values: [...input.values].sort((x, y) => x - y),
+    };
+  }
+  return input;
+}
+
+export function outcomeSolved(outcome: AlgorithmOutcome): boolean {
+  switch (outcome.kind) {
+    case "coins-result":
+      return outcome.possible;
+    case "graph-result":
+      return outcome.reachable;
+    case "distances-result":
+      return !outcome.negativeCycle && outcome.path.length > 0;
+    default:
+      return true;
+  }
+}
+
+export type ArenaVerdict =
+  | {
+      readonly kind: "only-solved";
+      readonly winner: AlgorithmModule;
+      readonly loser: AlgorithmModule;
+      readonly winnerOps: number;
+      readonly loserOps: number;
+    }
+  | {
+      readonly kind: "neither-solved";
+      readonly totalA: number;
+      readonly totalB: number;
+    }
+  | {
+      readonly kind: "tie";
+      readonly total: number;
+    }
+  | {
+      readonly kind: "won";
+      readonly winner: AlgorithmModule;
+      readonly loser: AlgorithmModule;
+      readonly winnerOps: number;
+      readonly loserOps: number;
+    };
+
+export function evaluateArenaVerdict(
+  modA: AlgorithmModule,
+  outcomeA: AlgorithmOutcome,
+  totalA: number,
+  modB: AlgorithmModule,
+  outcomeB: AlgorithmOutcome,
+  totalB: number
+): ArenaVerdict {
+  const solvedA = outcomeSolved(outcomeA);
+  const solvedB = outcomeSolved(outcomeB);
+
+  if (solvedA && !solvedB) {
+    return {
+      kind: "only-solved",
+      winner: modA,
+      loser: modB,
+      winnerOps: totalA,
+      loserOps: totalB,
+    };
+  }
+  if (!solvedA && solvedB) {
+    return {
+      kind: "only-solved",
+      winner: modB,
+      loser: modA,
+      winnerOps: totalB,
+      loserOps: totalA,
+    };
+  }
+  if (!solvedA && !solvedB) {
+    return { kind: "neither-solved", totalA, totalB };
+  }
+  if (totalA === totalB) {
+    return { kind: "tie", total: totalA };
+  }
+  return totalA < totalB
+    ? {
+        kind: "won",
+        winner: modA,
+        loser: modB,
+        winnerOps: totalA,
+        loserOps: totalB,
+      }
+    : {
+        kind: "won",
+        winner: modB,
+        loser: modA,
+        winnerOps: totalB,
+        loserOps: totalA,
+      };
 }
