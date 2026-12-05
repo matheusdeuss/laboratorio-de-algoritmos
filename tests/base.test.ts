@@ -20,6 +20,8 @@ const dummyModule: AlgorithmModule = {
   slug: "dummy-sort",
   name: "Dummy Sort",
   category: "sorting",
+  status: "pronto",
+  disciplines: ["fpaa"],
   inputKind: "sorting",
   summary: "Módulo sintético para teste do runner.",
   invariant: "Entrada nunca é mutada.",

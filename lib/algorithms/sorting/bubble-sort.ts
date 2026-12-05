@@ -251,6 +251,8 @@ export const bubbleSortModule: AlgorithmModule = {
   slug: "bubble-sort",
   name: "Bubble Sort",
   category: "sorting",
+  status: "pronto",
+  disciplines: ["fpaa"],
   inputKind: "sorting",
   summary:
     "Percorre o vetor repetidamente comparando pares adjacentes e flutuando o maior elemento para o final a cada passagem, com parada antecipada quando nenhuma troca ocorre.",

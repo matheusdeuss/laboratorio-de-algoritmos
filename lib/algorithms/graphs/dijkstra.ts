@@ -592,6 +592,8 @@ export const dijkstraModule: AlgorithmModule = {
   slug: "dijkstra",
   name: "Algoritmo de Dijkstra",
   category: "graphs",
+  status: "pronto",
+  disciplines: ["fpaa", "grafos"],
   inputKind: "graph",
   summary:
     "Determina caminhos de custo mínimo a partir da origem em grafos com pesos não-negativos usando extração gulosa por fila de prioridade e relaxamento de arestas.",

@@ -347,6 +347,8 @@ export const quickSortModule: AlgorithmModule = {
   slug: "quick-sort",
   name: "Quick Sort",
   category: "sorting",
+  status: "pronto",
+  disciplines: ["fpaa"],
   inputKind: "sorting",
   summary:
     "Escolhe o elemento central como pivô, particiona o subvetor separando menores ou iguais à esquerda e maiores à direita, e ordena recursivamente cada lado in-place.",

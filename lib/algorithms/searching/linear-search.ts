@@ -75,6 +75,8 @@ export const linearSearchModule: AlgorithmModule = {
   slug: "linear-search",
   name: "Busca Linear",
   category: "searching",
+  status: "pronto",
+  disciplines: ["fpaa"],
   inputKind: "searching",
   summary:
     "Inspeciona sequencialmente cada posição do vetor da esquerda para a direita até encontrar o alvo ou esgotar os elementos, sem exigir ordenação.",

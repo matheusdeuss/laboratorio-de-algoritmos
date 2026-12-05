@@ -301,6 +301,56 @@ export function buildLocalTutorResponse(
         answerIndex: 0,
         explanation: `A programação dinâmica evita recomputação exponencial memorizando subproblemas na tabela (tempo ${mod.complexity.worst}, espaço ${mod.complexity.space}).`,
       },
+      gulosos: {
+        prompt: `O que precisa ser verdade para a escolha gulosa de ${mod.name} levar ao ótimo?`,
+        options: [
+          "Que a melhor escolha local preserve uma solução ótima para o restante.",
+          "Que toda entrada já esteja ordenada antes da execução.",
+          "Que nenhuma opção precise ser comparada.",
+        ],
+        answerIndex: 0,
+        explanation: `A estratégia gulosa só é segura quando a escolha local preserva o ótimo global. No pior caso, o custo informado é ${mod.complexity.worst}.`,
+      },
+      arvores: {
+        prompt: `Qual propriedade ${mod.name} precisa preservar ao escolher uma ligação?`,
+        options: [
+          "Formar ciclos para aumentar o número de caminhos.",
+          "Manter a estrutura conectada sem ciclos ou preservar as menores distâncias conhecidas.",
+          "Ignorar os pesos das arestas já visitadas.",
+        ],
+        answerIndex: 1,
+        explanation: `${mod.name} atualiza a estrutura ou as distâncias preservando a propriedade de ótimo local antes de avançar.`,
+      },
+      ordem: {
+        prompt: `Como ${mod.name} decide qual elemento pode aparecer antes dos demais?`,
+        options: [
+          "Sorteia uma posição ainda livre.",
+          "Usa apenas a ordem alfabética dos rótulos.",
+          "Respeita as dependências ou restrições entre vértices vizinhos.",
+        ],
+        answerIndex: 2,
+        explanation: `Cada escolha precisa respeitar as restrições do problema. O custo registrado para ${mod.name} é ${mod.complexity.worst}.`,
+      },
+      fluxo: {
+        prompt: `Quando uma nova escolha pode ser feita em ${mod.name}?`,
+        options: [
+          "Quando ainda existe capacidade residual compatível com as regras do problema.",
+          "Somente depois de reiniciar toda a rede.",
+          "Quando não há mais caminho ou par possível.",
+        ],
+        answerIndex: 0,
+        explanation: `A busca continua enquanto houver capacidade ou caminho de aumento. O custo informado é ${mod.complexity.worst}.`,
+      },
+      estrutura: {
+        prompt: `O que ${mod.name} observa para descobrir uma propriedade do grafo?`,
+        options: [
+          "Apenas o desenho, sem considerar as ligações.",
+          "As relações entre vértices e arestas, como conectividade, graus e ciclos.",
+          "Somente a quantidade de memória do computador.",
+        ],
+        answerIndex: 1,
+        explanation: `A estrutura do grafo é definida pelas ligações entre vértices, não pela posição em que eles aparecem na tela.`,
+      },
     };
 
     const quiz = quizByCategory[mod.category];

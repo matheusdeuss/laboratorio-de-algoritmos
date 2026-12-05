@@ -220,6 +220,8 @@ const EDGE_STROKE: Readonly<Record<GraphEdgeState, string>> = {
   relaxed: "#38bdf8",
   tree: "#64748b",
   path: "#34d399",
+  saturated: "#fb7185",
+  residual: "#a855f7",
 };
 
 function lookupEdgeState(

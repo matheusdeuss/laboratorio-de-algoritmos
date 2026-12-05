@@ -65,6 +65,8 @@ export const knapsack01Module: AlgorithmModule = {
   slug: "knapsack-01",
   name: "Mochila 0/1 (Knapsack)",
   category: "dp",
+  status: "pronto",
+  disciplines: ["fpaa"],
   inputKind: "dp-knapsack",
   summary:
     "Resolve o problema clássico da Mochila 0/1 preenchendo uma matriz (n + 1) × (W + 1) de subproblemas e reconstrói o subconjunto ótimo por retrocesso (backtracking).",
