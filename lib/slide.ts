@@ -95,6 +95,34 @@ export function montarEmbedPath(
   return `/embed/${encodeURIComponent(slug)}?${params.toString()}`;
 }
 
+/** Picks the largest readable pseudocode font size (in cqw) that fits inside a 16:9 slide body. */
+export function calcularFonteCodigoCqw(
+  pseudocodigo: readonly string[],
+  larguraColunaCqw = 34.4,
+  alturaMaximaCqw = 30.5
+): number {
+  for (
+    let tamanho = 1.35;
+    tamanho >= 1.05;
+    tamanho = Math.round((tamanho - 0.05) * 100) / 100
+  ) {
+    const charsPorLinha = Math.max(
+      20,
+      Math.floor(larguraColunaCqw / (tamanho * 0.62))
+    );
+    const linhasVisuais = pseudocodigo.reduce(
+      (soma, linha) => soma + Math.max(1, Math.ceil(linha.length / charsPorLinha)),
+      0
+    );
+    const alturaEstimada =
+      linhasVisuais * tamanho * 1.25 + pseudocodigo.length * 0.44;
+    if (alturaEstimada <= alturaMaximaCqw) {
+      return tamanho;
+    }
+  }
+  return 1.05;
+}
+
 export function nomeDoArquivo(
   slug: string,
   presetId: string,

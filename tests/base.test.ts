@@ -18,6 +18,8 @@ import {
   normalizeArenaInput,
 } from "../lib/arena";
 import { summarizeOutcome } from "../lib/lesson";
+import { getAllAlgorithms } from "../lib/registry";
+import { calcularFonteCodigoCqw } from "../lib/slide";
 import { gerarSlideHtml } from "../lib/slideExport";
 import { MAX_TRACE_STEPS, runAlgorithmSafely } from "../lib/runner";
 import { buildLocalTutorResponse } from "../lib/aiTutorEngine";
@@ -339,5 +341,18 @@ test("Slide HTML exportado mantém setas/PageDown ativos mesmo com foco em botã
     });
     assert.doesNotMatch(html, /closest\('button,input,select,textarea,a'\)\)return/);
     assert.match(html, /e\.key===' '&&t&&t\.closest&&t\.closest\('button,a'\)/);
+    assert.match(html, /height:100dvh/);
+    assert.match(html, /overflow:hidden/);
+    assert.doesNotMatch(html, /<link\b|<script\s+src=/i);
+  }
+});
+
+test("pseudocode font sizing stays readable (>= 1.15cqw) across all 27 ready lessons", () => {
+  const ready = getAllAlgorithms();
+  assert.equal(ready.length, 27);
+  for (const mod of ready) {
+    const size = calcularFonteCodigoCqw(mod.pseudocode);
+    assert.ok(size >= 1.15, `${mod.slug}: ${size}cqw`);
+    assert.ok(size <= 1.35, `${mod.slug}: ${size}cqw`);
   }
 });

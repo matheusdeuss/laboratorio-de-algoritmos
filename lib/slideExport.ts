@@ -1,5 +1,5 @@
 import { summarizeOutcome } from "./lesson";
-import type { SlideOptions } from "./slide";
+import { calcularFonteCodigoCqw, type SlideOptions } from "./slide";
 import type {
   AlgorithmOutcome,
   AlgorithmStep,
@@ -555,6 +555,9 @@ export function gerarSlideHtml(dados: SlideExportData): string {
     perguntar: dados.opcoes.perguntar,
     steps,
   };
+  const fonteCodigoCqw = calcularFonteCodigoCqw(dados.pseudocodigo);
+  const fonteCodigoVh = (fonteCodigoCqw * 1.778).toFixed(2);
+  const fonteCodigoMaxPx = (fonteCodigoCqw * 16).toFixed(1);
   const link = dados.linkInterativo
     ? `<p class="rodape">Versão interativa: <a href="${esc(
         dados.linkInterativo
@@ -568,7 +571,7 @@ export function gerarSlideHtml(dados: SlideExportData): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(dados.nome)} · Slide interativo</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:${fundo};color:${texto};font-family:"Atkinson Hyperlegible Next","Segoe UI",sans-serif;line-height:1.4}.moldura{width:min(100%,1280px);margin:0 auto;padding:24px}.topo{display:flex;align-items:baseline;justify-content:space-between;gap:20px}h1{margin:0;font-family:Gabarito,"Segoe UI",sans-serif;font-size:clamp(26px,4vw,46px)}#contador{font-family:"Atkinson Hyperlegible Mono",Consolas,monospace;color:${fraco};white-space:nowrap}.miolo{display:flex;gap:20px;align-items:stretch;margin-top:16px}.palco{flex:1;min-width:0}.palco svg{display:block;width:100%;height:auto;border-radius:16px}.codigo{flex:0 0 32%;margin:0;padding:12px 0;list-style:none;font-family:"Atkinson Hyperlegible Mono",Consolas,monospace;font-size:clamp(12px,1.5vw,19px);line-height:1.35;align-self:center}.codigo li{padding:4px 9px;border-radius:7px;white-space:pre-wrap}.codigo li.ativa{background:${destaque};color:${textoDestaque};font-weight:600}.narracao{min-height:56px;margin:16px 0 0;padding:12px 16px;border-radius:13px;font-size:clamp(17px,2vw,23px)}.narracao.pergunta{background:${destaque};color:${textoDestaque};font-weight:700}.controles{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.controles button{min-height:46px;padding:0 18px;border:2px solid ${borda};border-radius:12px;background:transparent;color:${texto};font:600 16px inherit;cursor:pointer}.controles .avancar{background:${destaque};border-color:${destaque};color:${textoDestaque}}.rodape{color:${fraco};font-size:14px;overflow-wrap:anywhere}.rodape a{color:inherit}@media(max-width:760px){.miolo{flex-direction:column}.codigo{flex-basis:auto}.moldura{padding:16px}}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:${fundo};color:${texto};font-family:"Atkinson Hyperlegible Next","Segoe UI",sans-serif;line-height:1.35}.moldura{width:min(100%,1280px);height:100dvh;margin:0 auto;padding:18px 24px 16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}.topo{flex:0 0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:16px}h1{margin:0;font-family:Gabarito,"Segoe UI",sans-serif;font-size:clamp(22px,2.8vw,36px);line-height:1.1}#contador{font-family:"Atkinson Hyperlegible Mono",Consolas,monospace;font-size:clamp(13px,1.3vw,17px);color:${fraco};white-space:nowrap}.miolo{flex:1 1 0;min-height:0;display:flex;gap:20px;align-items:stretch;overflow:hidden}.palco{flex:1 1 0;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}.palco svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;border-radius:14px}.codigo{flex:0 0 36%;min-width:0;max-height:100%;overflow-y:auto;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;justify-content:safe center;font-family:"Atkinson Hyperlegible Mono",Consolas,monospace;font-size:clamp(11px,min(${fonteCodigoCqw}vw,${fonteCodigoVh}vh),${fonteCodigoMaxPx}px);line-height:1.25}.codigo li{padding:3px 9px;border-radius:7px;white-space:pre-wrap}.codigo li.ativa{background:${destaque};color:${textoDestaque};font-weight:600}.narracao{flex:0 0 auto;margin:0;padding:10px 14px;border-radius:12px;font-size:clamp(15px,1.55vw,20px);line-height:1.3}.narracao.pergunta{background:${destaque};color:${textoDestaque};font-weight:700}.controles{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:9px}.controles button{min-height:44px;padding:0 18px;border:2px solid ${borda};border-radius:11px;background:transparent;color:${texto};font:600 15px inherit;cursor:pointer}.controles .avancar{background:${destaque};border-color:${destaque};color:${textoDestaque}}.rodape{flex:0 0 auto;margin:0;color:${fraco};font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rodape a{color:inherit}@media(max-width:760px){html,body{height:auto}.moldura{height:auto;min-height:100dvh;overflow:visible;padding:16px}.miolo{flex:none;flex-direction:column;overflow:visible}.palco svg{height:auto}.codigo{flex:none;max-height:none;font-size:13px}.rodape{white-space:normal;overflow-wrap:anywhere}}
 </style>
 </head>
 <body>

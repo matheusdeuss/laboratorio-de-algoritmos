@@ -7,7 +7,7 @@ import { getCatalog, TRACKS } from "../lib/catalog";
 import { parseActivitiesInput, parseCoinsInput, parseGraphInput } from "../lib/inputParser";
 import { applyLessonFields, getLessonFields } from "../lib/lesson";
 import { bipartition } from "../lib/algorithms/fluxo/emparelhamento-bipartido";
-import { benchmarkGraph, circleNodes, seeded, vertexName, type GraphInput } from "../lib/algorithms/shared";
+import { benchmarkGraph, circleNodes, seeded, stableSort, vertexName, type GraphInput } from "../lib/algorithms/shared";
 import { getAlgorithmBySlug, getAllAlgorithms } from "../lib/registry";
 import { computeBenchmarkSeries, MAX_TRACE_STEPS, runAlgorithmSafely } from "../lib/runner";
 import type { AlgorithmInput, AlgorithmOutcome, GraphEdge } from "../lib/types";
@@ -319,4 +319,56 @@ test("toda aula pronta tem a etapa Ideia escrita", () => {
     .filter((mod) => mod.status === "pronto" && !LESSON_IDEAS[mod.slug])
     .map((mod) => mod.slug);
   assert.deepEqual(semIdeia, []);
+});
+
+test("deterministic operation counts for algorithms that sort internally (F7)", () => {
+  const expected: ReadonlyArray<{
+    readonly slug: string;
+    readonly preset: string;
+    readonly comparisons: number;
+    readonly writes: number;
+    readonly totalOperations: number;
+  }> = [
+    { slug: "selecao-atividades", preset: "salas", comparisons: 20, writes: 8, totalOperations: 28 },
+    { slug: "selecao-atividades", preset: "longa", comparisons: 12, writes: 8, totalOperations: 20 },
+    { slug: "selecao-atividades", preset: "curta", comparisons: 5, writes: 4, totalOperations: 9 },
+    { slug: "mochila-fracionaria", preset: "classico", comparisons: 5, writes: 6, totalOperations: 11 },
+    { slug: "mochila-fracionaria", preset: "guloso-01", comparisons: 5, writes: 4, totalOperations: 9 },
+    { slug: "mochila-fracionaria", preset: "folga", comparisons: 6, writes: 6, totalOperations: 12 },
+    { slug: "kruskal", preset: "bairros", comparisons: 22, writes: 10, totalOperations: 32 },
+    { slug: "kruskal", preset: "empates", comparisons: 20, writes: 10, totalOperations: 30 },
+    { slug: "kruskal", preset: "duas-ilhas", comparisons: 16, writes: 8, totalOperations: 24 },
+    { slug: "welsh-powell", preset: "caminho", comparisons: 13, writes: 4, totalOperations: 17 },
+    { slug: "welsh-powell", preset: "coroa", comparisons: 27, writes: 6, totalOperations: 33 },
+    { slug: "welsh-powell", preset: "roda", comparisons: 41, writes: 6, totalOperations: 47 },
+  ];
+
+  const tied = [
+    { key: 2, id: "a" },
+    { key: 1, id: "b" },
+    { key: 2, id: "c" },
+    { key: 1, id: "d" },
+  ];
+  assert.deepEqual(
+    stableSort(tied, (x, y) => x.key - y.key).map((item) => item.id),
+    ["b", "d", "a", "c"]
+  );
+
+  for (const item of expected) {
+    const mod = getAlgorithmBySlug(item.slug);
+    assert.ok(mod, item.slug);
+    const preset = mod.presets.find((p) => p.id === item.preset);
+    assert.ok(preset, `${item.slug}/${item.preset}`);
+    const out = mod.run(preset.input);
+    const metrics = out.steps.at(-1)?.metrics;
+    assert.deepEqual(
+      metrics,
+      {
+        comparisons: item.comparisons,
+        writes: item.writes,
+        totalOperations: item.totalOperations,
+      },
+      `${item.slug}/${item.preset}`
+    );
+  }
 });

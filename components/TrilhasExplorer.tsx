@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { AlgorithmCategory, Discipline } from "../lib/types";
 import type { CatalogEntry, DisciplineInfo, Track } from "../lib/catalog";
@@ -27,7 +27,19 @@ export function TrilhasExplorer({
   const [disciplina, setDisciplina] = useState<Discipline | "">("");
   const [trilha, setTrilha] = useState<AlgorithmCategory | "">("");
   const [busca, setBusca] = useState("");
+  const buscaRef = useRef<HTMLInputElement>(null);
   const consulta = normalizar(busca.trim());
+
+  useEffect(() => {
+    const focusSearch = (): void => {
+      if (window.location.hash === "#buscar-algoritmo") {
+        buscaRef.current?.focus();
+      }
+    };
+    focusSearch();
+    window.addEventListener("hashchange", focusSearch);
+    return () => window.removeEventListener("hashchange", focusSearch);
+  }, []);
 
   const secoes = useMemo(
     () =>
@@ -114,6 +126,8 @@ export function TrilhasExplorer({
         <label className="campo-label">
           Buscar algoritmo
           <input
+            ref={buscaRef}
+            id="buscar-algoritmo"
             type="search"
             className="campo-entrada"
             value={busca}

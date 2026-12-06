@@ -1,5 +1,5 @@
 import type { AlgorithmModule, GraphEdge, GraphEdgeState, GraphNodeState } from "../../types";
-import { benchmarkGraph, createTracer, edgeKey, edgeName, expectInput, graphVisual } from "../shared";
+import { benchmarkGraph, createTracer, edgeKey, edgeName, expectInput, graphVisual, stableSort } from "../shared";
 import { TREE_PRESETS } from "./presets";
 
 export const kruskalModule: AlgorithmModule = {
@@ -29,7 +29,7 @@ export const kruskalModule: AlgorithmModule = {
   run(raw) {
     const input = expectInput(raw, "graph");
     const tracer = createTracer();
-    const sorted = [...input.edges].sort((a, b) => {
+    const sorted = stableSort(input.edges, (a, b) => {
       tracer.compare();
       return a.weight - b.weight;
     });
