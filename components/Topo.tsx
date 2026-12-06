@@ -3,6 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { SearchableLesson } from "../lib/busca";
+import { BuscaTopo } from "./BuscaTopo";
 
 const LINKS = [
   { href: "/", nome: "Início", ativo: "inicio" },
@@ -20,7 +22,11 @@ function secaoDaRota(pathname: string): string {
   return pathname.split("/")[1] ?? "";
 }
 
-export function Topo(): React.ReactNode {
+export function Topo({
+  itensBusca,
+}: {
+  readonly itensBusca: readonly SearchableLesson[];
+}): React.ReactNode {
   const pathname = usePathname();
   const secao = secaoDaRota(pathname);
 
@@ -50,33 +56,7 @@ export function Topo(): React.ReactNode {
             );
           })}
         </nav>
-        <Link
-          href="/trilhas#buscar-algoritmo"
-          className="topo-busca"
-          onClick={(event) => {
-            if (pathname !== "/trilhas") return;
-            const input = document.getElementById("buscar-algoritmo");
-            if (input instanceof HTMLInputElement) {
-              event.preventDefault();
-              input.focus();
-            }
-          }}
-        >
-          <svg
-            aria-hidden="true"
-            width="18"
-            height="18"
-            viewBox="0 0 18 18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <circle cx="8" cy="8" r="5.5" />
-            <path d="M12.2 12.2 L16 16" />
-          </svg>
-          <span>Buscar algoritmo</span>
-        </Link>
+        <BuscaTopo itens={itensBusca} />
       </div>
     </header>
   );

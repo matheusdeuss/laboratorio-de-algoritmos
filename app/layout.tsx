@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Topo } from "../components/Topo";
+import { obterItensBuscaProntos } from "../lib/buscaCatalogo";
 import "./globals.css";
 import "./v2.css";
 
@@ -14,10 +15,11 @@ export default function RootLayout({
 }: {
   readonly children: React.ReactNode;
 }): React.ReactNode {
+  const itensBusca = obterItensBuscaProntos();
   return (
     <html lang="pt-BR">
       <body>
-        <Topo />
+        <Topo itensBusca={itensBusca} />
         {children}
       </body>
     </html>
