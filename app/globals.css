@@ -633,6 +633,19 @@ button:disabled {
   }
 }
 
+@media (max-width: 1020px) {
+  .topo-busca-wrap {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .topo-busca-lista {
+    left: 0;
+    right: 0;
+    width: 100%;
+  }
+}
+
 @media (max-width: 640px) {
   html,
   body {
@@ -652,19 +665,8 @@ button:disabled {
     font-size: 16px;
   }
 
-  .topo-busca-wrap {
-    flex: 1 1 100%;
-    width: 100%;
-  }
-
   .topo-busca {
     padding: 0 12px;
-  }
-
-  .topo-busca-lista {
-    left: 0;
-    right: 0;
-    width: 100%;
   }
 
   .topo-busca-item {
