@@ -187,6 +187,7 @@ button:disabled {
   border-color: var(--azul);
   background: var(--branco);
   color: var(--tinta);
+  box-shadow: 0 0 0 3px var(--azul-claro);
 }
 
 .topo-busca svg {
@@ -201,6 +202,11 @@ button:disabled {
   background: transparent;
   color: var(--tinta);
   font: inherit;
+  outline: none;
+}
+
+.topo-busca-input:focus,
+.topo-busca-input:focus-visible {
   outline: none;
 }
 
