@@ -1,5 +1,5 @@
 import type { AlgorithmModule, GraphNodeState } from "../../types";
-import { adjacency, benchmarkGraph, createTracer, expectInput, graphVisual, presetGraph, type GraphInput } from "../shared";
+import { adjacency, benchmarkGraph, createTracer, expectInput, graphVisual, presetGraph, stableSort, type GraphInput } from "../shared";
 
 export const COLORING_PRESETS: AlgorithmModule["presets"] = [
   {
@@ -28,13 +28,13 @@ export function runColoring(input: GraphInput, byDegree: boolean) {
   const tracer = createTracer();
   const neighbors = adjacency(graph);
   const degree = (id: string): number => neighbors.get(id)?.length ?? 0;
-  const order = graph.nodes.map((node) => node.id);
-  if (byDegree) {
-    order.sort((a, b) => {
-      tracer.compare();
-      return degree(b) - degree(a);
-    });
-  }
+  const baseOrder = graph.nodes.map((node) => node.id);
+  const order = byDegree
+    ? stableSort(baseOrder, (a, b) => {
+        tracer.compare();
+        return degree(b) - degree(a);
+      })
+    : baseOrder;
   const colors = new Map<string, number>();
 
   const show = (line: number, narration: string, current = "", trying = -1): void => {

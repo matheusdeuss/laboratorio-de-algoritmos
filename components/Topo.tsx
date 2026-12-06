@@ -50,7 +50,18 @@ export function Topo(): React.ReactNode {
             );
           })}
         </nav>
-        <Link href="/trilhas" className="topo-busca">
+        <Link
+          href="/trilhas#buscar-algoritmo"
+          className="topo-busca"
+          onClick={(event) => {
+            if (pathname !== "/trilhas") return;
+            const input = document.getElementById("buscar-algoritmo");
+            if (input instanceof HTMLInputElement) {
+              event.preventDefault();
+              input.focus();
+            }
+          }}
+        >
           <svg
             aria-hidden="true"
             width="18"
