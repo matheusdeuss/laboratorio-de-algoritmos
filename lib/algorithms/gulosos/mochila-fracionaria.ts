@@ -1,5 +1,5 @@
 import type { AlgorithmModule, DpCellState, KnapsackItem } from "../../types";
-import { createTracer, expectInput, seeded } from "../shared";
+import { createTracer, expectInput, seeded, stableSort } from "../shared";
 
 const decimal = (value: number): string =>
   (Math.round(value * 100) / 100).toLocaleString("pt-BR");
@@ -46,7 +46,7 @@ export const mochilaFracionariaModule: AlgorithmModule = {
   run(raw) {
     const input = expectInput(raw, "dp-knapsack");
     const tracer = createTracer();
-    const sorted = [...input.items].sort((a, b) => {
+    const sorted = stableSort(input.items, (a, b) => {
       tracer.compare();
       return b.value * a.weight - a.value * b.weight;
     });

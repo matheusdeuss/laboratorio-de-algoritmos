@@ -2,7 +2,12 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { summarizeOutcome } from "../lib/lesson";
-import { limitarPasso, type SlideFormat, type SlideTheme } from "../lib/slide";
+import {
+  calcularFonteCodigoCqw,
+  limitarPasso,
+  type SlideFormat,
+  type SlideTheme,
+} from "../lib/slide";
 import type { AlgorithmOutcome, AlgorithmStep } from "../lib/types";
 import { Palco } from "./Palco";
 
@@ -227,21 +232,7 @@ export function SlidePlayer({
             <ol
               className="slide-codigo"
               style={{
-                fontSize: `${Math.max(
-                  0.85,
-                  Math.min(
-                    1.25,
-                    17 /
-                      Math.max(
-                        1,
-                        pseudocodigo.reduce(
-                          (soma, linha) =>
-                            soma + Math.max(1, Math.ceil(linha.length / 34)),
-                          0
-                        )
-                      )
-                  )
-                )}cqw`,
+                fontSize: `${calcularFonteCodigoCqw(pseudocodigo)}cqw`,
               }}
             >
               {pseudocodigo.map((linha, numero) => {

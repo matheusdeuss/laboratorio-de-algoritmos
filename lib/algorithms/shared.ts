@@ -43,6 +43,43 @@ export function createTracer() {
   };
 }
 
+/** Deterministic stable merge sort so operation counts do not vary across JS engines. */
+export function stableSort<T>(
+  items: readonly T[],
+  compare: (a: T, b: T) => number
+): T[] {
+  if (items.length <= 1) return [...items];
+  const mid = Math.floor(items.length / 2);
+  const left = stableSort(items.slice(0, mid), compare);
+  const right = stableSort(items.slice(mid), compare);
+  const result: T[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < left.length && j < right.length) {
+    const a = left[i];
+    const b = right[j];
+    if (a === undefined || b === undefined) break;
+    if (compare(a, b) <= 0) {
+      result.push(a);
+      i += 1;
+    } else {
+      result.push(b);
+      j += 1;
+    }
+  }
+  while (i < left.length) {
+    const a = left[i];
+    if (a !== undefined) result.push(a);
+    i += 1;
+  }
+  while (j < right.length) {
+    const b = right[j];
+    if (b !== undefined) result.push(b);
+    j += 1;
+  }
+  return result;
+}
+
 export type GraphInput = Extract<AlgorithmInput, { kind: "graph" }>;
 
 export function expectInput<K extends AlgorithmInput["kind"]>(

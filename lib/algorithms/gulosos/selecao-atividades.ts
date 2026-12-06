@@ -1,5 +1,5 @@
 import type { Activity, AlgorithmModule, AlgorithmPreset, DpCellState } from "../../types";
-import { createTracer, expectInput, seeded } from "../shared";
+import { createTracer, expectInput, seeded, stableSort } from "../shared";
 
 function preset(id: string, label: string, description: string, text: string): AlgorithmPreset {
   const activities = text.split(" ").map((token) => {
@@ -45,7 +45,7 @@ export const selecaoAtividadesModule: AlgorithmModule = {
   run(raw) {
     const input = expectInput(raw, "activities");
     const tracer = createTracer();
-    const sorted = [...input.activities].sort((a, b) => {
+    const sorted = stableSort(input.activities, (a, b) => {
       tracer.compare();
       return a.end - b.end || a.start - b.start;
     });
