@@ -114,6 +114,7 @@ export function TrilhasExplorer({
         <label className="campo-label">
           Buscar algoritmo
           <input
+            id="buscar-algoritmo"
             type="search"
             className="campo-entrada"
             value={busca}

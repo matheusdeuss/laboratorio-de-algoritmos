@@ -160,9 +160,16 @@ button:disabled {
   box-shadow: inset 0 -3px 0 var(--azul);
 }
 
+.topo-busca-wrap {
+  position: relative;
+  flex: 0 1 260px;
+  min-width: 0;
+}
+
 .topo-busca {
   min-height: 48px;
-  padding: 0 16px;
+  padding: 0 14px;
+  border: 1.5px solid transparent;
   border-radius: 12px;
   background: var(--fundo-suave);
   color: var(--texto-suave);
@@ -174,6 +181,100 @@ button:disabled {
 
 .topo-busca:hover {
   color: var(--tinta);
+}
+
+.topo-busca:focus-within {
+  border-color: var(--azul);
+  background: var(--branco);
+  color: var(--tinta);
+}
+
+.topo-busca svg {
+  flex: 0 0 auto;
+}
+
+.topo-busca-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  outline: none;
+}
+
+.topo-busca-input::placeholder {
+  color: var(--texto-suave);
+}
+
+.topo-busca-lista {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(360px, 60dvh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: var(--branco);
+  box-shadow: 0 12px 28px rgba(16, 24, 47, 0.14);
+}
+
+.topo-busca-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.topo-busca-item.ativo,
+.topo-busca-item:hover {
+  background: var(--fundo-suave);
+}
+
+.topo-busca-nome {
+  color: var(--tinta);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.topo-busca-trilha {
+  color: var(--texto-suave);
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.topo-busca-vazio {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.topo-busca-vazio p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 15px;
+}
+
+.topo-busca-trilhas {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--azul);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: underline;
 }
 
 .container-v2 {
@@ -551,7 +652,29 @@ button:disabled {
     font-size: 16px;
   }
 
+  .topo-busca-wrap {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
   .topo-busca {
     padding: 0 12px;
+  }
+
+  .topo-busca-lista {
+    left: 0;
+    right: 0;
+    width: 100%;
+  }
+
+  .topo-busca-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .topo-busca-trilha {
+    text-align: left;
+    white-space: normal;
   }
 }
