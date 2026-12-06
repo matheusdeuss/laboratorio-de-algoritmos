@@ -343,7 +343,41 @@ test("Slide HTML exportado mantém setas/PageDown ativos mesmo com foco em botã
     assert.match(html, /e\.key===' '&&t&&t\.closest&&t\.closest\('button,a'\)/);
     assert.match(html, /height:100dvh/);
     assert.match(html, /overflow:hidden/);
+    assert.match(html, /\[hidden\]\{display:none!important\}/);
+    const mobileMedia = html.slice(html.indexOf("@media(max-width:760px)"));
+    assert.match(mobileMedia, /\.palco\{flex:none;overflow:visible\}/);
+    assert.match(mobileMedia, /\.palco svg\{width:100%;height:auto;max-height:none\}/);
     assert.doesNotMatch(html, /<link\b|<script\s+src=/i);
+  }
+});
+
+test("exported HTML hides code and controls when disabled or in metade format (R2)", () => {
+  const mod = getArenaModule("bubble-sort");
+  assert.ok(mod);
+  const res = runAlgorithmSafely(mod, mod.presets[0].input);
+  assert.equal(res.ok, true);
+  if (res.ok) {
+    const metadeHtml = gerarSlideHtml({
+      slug: mod.slug,
+      nome: mod.name,
+      pseudocodigo: mod.pseudocode,
+      steps: res.trace.steps,
+      outcome: res.trace.outcome,
+      inicio: 0,
+      opcoes: {
+        tema: "escuro",
+        formato: "metade",
+        codigo: true,
+        narracao: true,
+        controles: false,
+        perguntar: false,
+      },
+    });
+    assert.match(metadeHtml, /"mostrarCodigo":false/);
+    assert.match(metadeHtml, /"controles":false/);
+    assert.match(metadeHtml, /\[hidden\]\{display:none!important\}/);
+    assert.match(metadeHtml, /if\(!D\.mostrarCodigo\)lista\.hidden=true;/);
+    assert.match(metadeHtml, /if\(!D\.controles\)controles\.hidden=true;/);
   }
 });
 
