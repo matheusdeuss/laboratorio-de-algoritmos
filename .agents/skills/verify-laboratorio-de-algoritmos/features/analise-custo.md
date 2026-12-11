@@ -22,9 +22,10 @@ Preconditions:
 - O servidor local está saudável (`lab-verify.sh doctor --run-id "$RUN_ID"` retorna `DOCTOR_STATUS=HEALTHY`).
 - A aba de verificação está em `http://127.0.0.1:<PORT>/analise`.
 
-- **Contagem de laços.** Na seção `Quantas vezes o laço roda?`, clique em um botão diferente dentro do grupo `Tipo de laço` (que não esteja com `aria-pressed="true"`). Confira que `aria-pressed` muda para `true`, o código destacado muda e o texto `execuções da linha destacada` e `Fórmula:` atualizam.
+- **Contagem de laços.** Na seção `Quantas vezes o laço roda?`, clique em um botão diferente dentro do grupo `Tipo de laço` (`Um laço`, `Dois laços`, `Triângulo`, `Divide por 2` ou `Laço com divisão`) que não esteja com `aria-pressed="true"`. Confira que `aria-pressed` muda para `true`, o código destacado muda e o texto `execuções da linha destacada` e `Fórmula:` atualizam.
+- **Comparação de classes de crescimento.** Na seção `Quem cresce mais rápido?`, altere o slider `n =` (ex.: para `32`). Confira que os números de operações e os tempos estimados exibidos ao lado das classes atualizam.
 - **Recorrência de divisão.** Na seção `Resolva uma recorrência`, verifique que `Dividir o problema` está ativo e clique no exemplo `role: "button", name: "Busca Binária"`. Os selects `Chamadas (a)` e `Expoente de n` mudam para `1` e `0` e o texto `Resposta:` atualiza para `Θ(log n)`.
-- **Recorrência de diminuição.** Clique em `role: "button", name: "Diminuir o problema"` no grupo `Tipo de recorrência`. Os exemplos mudam para `Fatorial`, `Quick Sort, pior caso` e `Torre de Hanói`. Clique em `role: "button", name: "Torre de Hanói"` e confirme que a lista de passos e `Resposta:` mostram crescimento exponencial (`Θ(2^n)`).
+- **Recorrência de diminuição.** Clique em `role: "button", name: "Diminuir o problema"` no grupo `Tipo de recorrência`. Os exemplos mudam para `Fatorial`, `Quick Sort, pior caso` e `Torre de Hanói`. Clique em `role: "button", name: "Torre de Hanói"` e confirme que a lista de passos e `Resposta:` mostram crescimento exponencial (`Θ(2ⁿ)`).
 - **Proof.** Capture snapshot ARIA e screenshot da seção de recorrência resolvida em `/tmp/verify-laboratorio-de-algoritmos/$RUN_ID/evidence/analise-custo/`.
 
 ## Gotchas

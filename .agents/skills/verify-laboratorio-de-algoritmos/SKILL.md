@@ -24,11 +24,12 @@ RUN_ID="run-$(date +%Y%m%d-%H%M%S)"
 ```
 
 Options:
-- `--mode dev` (default): starts `npx next dev -H 127.0.0.1 -p <PORT>` (fast startup; runs `npm ci` first if `node_modules/` is missing).
-- `--mode prod`: runs `npm run build` and starts `npx next start -H 127.0.0.1 -p <PORT>` (use when verifying production bundle or static routes).
-- `--port <PORT>`: optional. If omitted, the helper selects a free local port on `127.0.0.1`. If the requested port is already in use, `start` refuses to run rather than driving an unknown instance.
+- `--run-id <ID>`: optional (auto-generated if omitted). Must match `^[A-Za-z0-9][A-Za-z0-9._-]*$` with no `/` or `..`.
+- `--mode dev` (default): starts `npx next dev -H 127.0.0.1 -p <PORT>` directly without `bash -c` (runs `npm ci` first if `node_modules/` is missing).
+- `--mode prod`: runs `npm run build` and starts `npx next start -H 127.0.0.1 -p <PORT>` directly without `bash -c` (use when verifying production bundle or static routes).
+- `--port <PORT>`: optional integer between `1024` and `65535`. If omitted, the helper selects a free local port on `127.0.0.1`. If the requested port is invalid or already in use, `start` refuses to run rather than driving an unknown instance.
 
-**Readiness:** `start` does not stop at an open TCP port. It waits until `GET /`, `GET /trilhas`, and `GET /aula/bubble-sort` all return HTTP `200` and the home HTML contains `Laboratório de Algoritmos` and `Entenda algoritmos vendo cada passo.`. It records `PID`, `PGID`, `PORT`, `URL`, `MODE`, `GIT_SHA`, `LOG_FILE`, and `EVIDENCE_DIR` in `/tmp/verify-laboratorio-de-algoritmos/<RUN_ID>/state.env`.
+**Readiness:** `start` does not stop at an open TCP port. It waits until `GET /`, `GET /trilhas`, and `GET /aula/bubble-sort` all return HTTP `200`, the home HTML contains `Laboratório de Algoritmos` and `Entenda algoritmos vendo cada passo.`, and no Next.js error/fallback markers appear. It records `RUN_ID`, `PID`, `PGID`, `ISOLATED_PGID`, `PORT`, `URL`, `MODE`, `GIT_SHA`, `REPO_ROOT`, `LOG_FILE`, and `EVIDENCE_DIR` in `/tmp/verify-laboratorio-de-algoritmos/<RUN_ID>/state.env` (parsed as literal `KEY=VALUE` lines without `source` or `eval`).
 
 > **Environment note:** Ensure `node` and `npm` (Node 20+) are on `PATH` before invoking the helper. Never alter app files to work around environment paths.
 
@@ -41,11 +42,10 @@ Run the read-only health check before driving any feature, and whenever anything
 ```
 
 `doctor` verifies all of the following without mutating app state:
-1. `/tmp/verify-laboratorio-de-algoritmos/<RUN_ID>/state.env` exists and the recorded `PID` is alive.
-2. The recorded `PORT` is owned by the server process tree started by this run (checked via `lsof` or `ss` when available).
+1. `/tmp/verify-laboratorio-de-algoritmos/<RUN_ID>/state.env` exists (read via safe key allowlist, never `source`/`eval`) and the recorded `PID` is alive.
+2. The recorded `PORT` is provably owned by the server process tree started by this run (`ss` or `lsof` listener PID matches the run's `PID`/descendants or isolated `PGID`). If ownership cannot be proven or another process owns the port, `doctor` fails.
 3. Current `git rev-parse HEAD` matches the `GIT_SHA` captured at launch.
-4. `GET /` returns HTTP `200` with the app identity (`Laboratório de Algoritmos`).
-5. Core routes (`/trilhas`, `/aula/bubble-sort`, `/arena`, `/analise`, `/professores`, `/embed/bubble-sort`) each return HTTP `200` without Next.js error overlays.
+4. Core routes (`/`, `/trilhas`, `/trilhas/sorting`, `/aula/bubble-sort`, `/arena`, `/analise`, `/professores`, `/embed/bubble-sort`) each return HTTP `200` with expected route content and no Next.js error/fallback markers (`__next_error__`, `NEXT_HTTP_ERROR_FALLBACK`, `NEXT_NOT_FOUND`, `Application error`, `data-nextjs-dialog`, `Internal Server Error`).
 
 If `doctor` fails, inspect the server log printed in its output, run `cleanup`, and fix the cause before driving the browser.
 
@@ -87,7 +87,7 @@ Always run cleanup at the end of a run — including after failed attempts — s
 ```
 
 Cleanup rules:
-- Kills **only** the process group (`PGID`/`PID`) recorded in `/tmp/verify-laboratorio-de-algoritmos/<RUN_ID>/state.env`. Never kills by process name (`pkill next`, `killall node`).
+- Kills **only** the isolated process group (`ISOLATED_PGID=1` created via `setsid`, never the caller's or script's PGID) or, when `setsid` is unavailable, only the descendant PID tree of the recorded `PID`. Never kills by process name (`pkill next`, `killall node`).
 - Removes `state.env` and temporary scratch files.
 - **Never** removes `/tmp/verify-laboratorio-de-algoritmos/<RUN_ID>/evidence/`.
 - Close the verification browser tab with `openbot_browser.close_tab`.
@@ -108,8 +108,8 @@ Invocations:
 
 Read [`features/README.md`](features/README.md) first, then follow the matching feature recipe:
 
-- [`features/busca-e-trilhas.md`](features/busca-e-trilhas.md) — global top search (`Buscar algoritmo`, `/` shortcut, keyboard navigation, empty state) and `/trilhas` catalog filters.
-- [`features/aula-interativa.md`](features/aula-interativa.md) — 4-step lesson flow (`/aula/[slug]`), step controls, custom input validation, local Tutor, presentation mode, and `localStorage` progress continuity on `/`.
+- [`features/busca-e-trilhas.md`](features/busca-e-trilhas.md) — global top search (`Buscar algoritmo`, `/` shortcut, keyboard navigation, empty state), `/trilhas` catalog filters, and `/trilhas/[id]` track detail with growth chart.
+- [`features/aula-interativa.md`](features/aula-interativa.md) — 4-step lesson flow (`/aula/[slug]`), step controls, custom input validation, local Tutor, presentation mode, `localStorage` progress continuity on `/`, `em-construcao` state, and legacy `/algoritmos/[slug]` redirect.
 - [`features/arena-comparacao.md`](features/arena-comparacao.md) — `/arena` head-to-head algorithm duel, problem/algorithm/preset selectors, operation counters, and verdict.
 - [`features/analise-custo.md`](features/analise-custo.md) — `/analise` loop counter, growth-class comparison slider, and recurrence solver.
 - [`features/slides-professores.md`](features/slides-professores.md) — `/professores` interactive slide builder, 4 export modes, and fullscreen `/embed/[slug]` player.

@@ -6,12 +6,14 @@ O montador para professores (`/professores`) permite configurar um slide interat
 
 - `slides-config` altera `Algoritmo`, `Exemplo`, passo inicial, checkboxes em `Mostrar no slide`, `Fundo` (`Escuro`/`Claro`) e `Tamanho` (`Slide inteiro`/`Metade do slide`), refletindo na prévia ao vivo.
 - `slides-saidas` alterna entre `Código para slide HTML`, `Link`, `Arquivo sem internet` e `Imagem do passo`, atualizando o textarea `Texto para copiar` e o botão de ação (`Copiar código`, `Copiar link`, `Baixar arquivo`, `Baixar imagem`).
-- `slides-embed` abre a URL `/embed/<slug>?...` sem o cabeçalho global (`Topo`), com controles `Anterior`, `Avançar`/`Mostrar resposta`, `Reproduzir`/`Pausar` e `Reiniciar`, além de navegação por teclado (`ArrowRight`, `PageDown`, `ArrowLeft`, `R`).
+- `slides-embed` abre a URL `/embed/<slug>?...` sem o cabeçalho global (`Topo`), com controles `Anterior`, `Avançar`/`Mostrar resposta`/`Começar de novo`, `Reproduzir`/`Pausar` e `Reiniciar`, além de navegação por teclado (`ArrowRight`, `PageDown`, `Space`, `ArrowLeft`, `PageUp`, `R`).
 
 ## How to get to it (user POV)
 
 - Clique em `Para professores` na navegação principal do cabeçalho.
+- Clique em `Montar um slide` na seção `Dá aula? Leve a animação para o seu slide` na página inicial (`/`).
 - Clique em `Levar para o slide` no cabeçalho de qualquer aula (`/aula/[slug]`), que abre `/professores?algoritmo=<slug>`.
+- Clique em `Ver slide de exemplo` ou `Ver slide com pergunta` na seção `Três usos em sala` em `/professores`.
 - Acesse diretamente `/professores` ou `/embed/<slug>` (ex.: `/embed/bubble-sort?perguntar=1`).
 
 ## Driving it with openbot_browser
@@ -22,8 +24,8 @@ Preconditions:
 - A aba de verificação está em `http://127.0.0.1:<PORT>/professores`.
 
 - **Configurar algoritmo e opções.** Selecione `Merge Sort` em `Algoritmo` (`openbot_browser.select_option`), altere `Fundo` para `Claro` e `Tamanho` para `Metade do slide`. A prévia do slide atualiza o título para `Merge Sort` e aplica o tema claro sem pseudocódigo lateral.
-- **Inspecionar saída Link.** No grupo `Como você vai usar`, clique em `role: "button", name: "Link"`. O textarea `Texto para copiar` exibe uma URL contendo `/embed/merge-sort` com `fundo=claro` e `tamanho=metade`, e o botão primário muda para `Copiar link`.
-- **Abrir embed gerado.** Navegue para a URL lida do textarea `Texto para copiar` (`openbot_browser.navigate`). A página abre sem a barra `Navegação principal`, exibe o heading `Merge Sort` e o indicador `passo <k> de <N>`.
+- **Inspecionar saída Link.** No grupo `Como você vai usar`, clique em `role: "button", name: "Link"`. O campo `role: "textbox", name: "Texto para copiar"` exibe uma URL contendo `/embed/merge-sort` com `fundo=claro` e `tamanho=metade`, e o botão primário muda para `Copiar link`.
+- **Abrir embed gerado.** Navegue para a URL lida de `Texto para copiar` (`openbot_browser.navigate`). A página abre sem a barra `Navegação principal`, exibe o heading `h2` `Merge Sort` e o indicador `passo <k> de <N>`.
 - **Controlar player em tela cheia.** Clique em `role: "button", name: "Avançar"` (ou pressione `ArrowRight`). Quando o modo `Perguntar à turma antes de cada resultado` estiver ativo em um passo de comparação, aparece `Turma: o que acontece agora?` e o botão muda para `Mostrar resposta`; clique novamente para avançar o passo.
 - **Proof.** Salve snapshots ARIA e screenshots do montador em `/professores` (com a URL gerada visível) e do player em `/embed/merge-sort?...` em `/tmp/verify-laboratorio-de-algoritmos/$RUN_ID/evidence/slides-professores/`.
 

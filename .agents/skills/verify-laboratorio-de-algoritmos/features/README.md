@@ -42,8 +42,8 @@ Keep implementation details out of the map. Name only user paths, stable handles
 
 ## Features
 
-- [Busca global e catálogo de trilhas](busca-e-trilhas.md) covers top-bar combobox search, `/` shortcut, keyboard selection, empty states, and `/trilhas` filters.
-- [Aula interativa em quatro etapas](aula-interativa.md) covers `/aula/[slug]` stages (`Ideia`, `Passo a passo`, `Sua vez`, `Custo`), custom input validation, local Tutor, presentation mode, and progress continuity on `/`.
+- [Busca global e catálogo de trilhas](busca-e-trilhas.md) covers top-bar combobox search, `/` shortcut, keyboard selection, empty states, `/trilhas` filters, and `/trilhas/[id]` track detail.
+- [Aula interativa em quatro etapas](aula-interativa.md) covers `/aula/[slug]` stages (`Ideia`, `Passo a passo`, `Sua vez`, `Custo`), custom input validation, local Tutor, presentation mode, progress continuity on `/`, `em-construcao` pages, and `/algoritmos/[slug]` legacy redirect.
 - [Arena de comparação](arena-comparacao.md) covers `/arena` problem/algorithm/preset selection, step controls, operation meters, and verdict display.
 - [Análise de custo e recorrências](analise-custo.md) covers `/analise` loop counting, growth-class slider, and recurrence solver.
 - [Montador de slides e embed](slides-professores.md) covers `/professores` slide configuration, all 4 export modes, and fullscreen `/embed/[slug]` playback.
