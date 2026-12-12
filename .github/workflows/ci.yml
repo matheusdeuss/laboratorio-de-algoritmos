@@ -1,32 +1,81 @@
 name: CI
 
+# O check `verify` sempre roda e sempre reporta. Install, lint, test e build só
+# rodam quando o diff tem algo além de docs (ver "Detect code changes").
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   verify:
+    name: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect code changes
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then base="$PR_BASE_SHA"; else base="$PUSH_BEFORE_SHA"; fi
+          if [ -z "$base" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            echo "Base do diff desconhecida: CI completo."
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files="$(git diff --no-renames --name-only "$base" HEAD)"
+          code=false
+          if [ -z "$files" ]; then code=true; fi
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            case "$f" in
+              docs/*|.github/ISSUE_TEMPLATE/*) ;;
+              */*) code=true ;;
+              *.md|LICENSE) ;;
+              *) code=true ;;
+            esac
+          done <<< "$files"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" = "false" ]; then
+            echo "CI completo dispensado: o diff só tem docs (docs/, *.md na raiz, LICENSE)." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Setup Node.js
+        if: steps.changes.outputs.code == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
 
       - name: Install dependencies
+        if: steps.changes.outputs.code == 'true'
         run: npm ci
 
       - name: Typecheck & Lint
+        if: steps.changes.outputs.code == 'true'
         run: npm run lint
 
       - name: Unit & Contract Tests
+        if: steps.changes.outputs.code == 'true'
         run: npm test
 
       - name: Production Build
+        if: steps.changes.outputs.code == 'true'
         run: npm run build
