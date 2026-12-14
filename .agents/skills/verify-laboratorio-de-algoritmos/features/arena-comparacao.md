@@ -6,7 +6,7 @@ A Arena (`/arena`) executa dois algoritmos lado a lado sobre o mesmo problema e 
 
 - `arena-seletores` permite trocar `Problema`, `Primeiro algoritmo`, `Segundo algoritmo` e `Entrada`, impedindo que os dois lados usem o mesmo algoritmo.
 - `arena-duelo-passos` avança passo a passo (`Próximo passo`), reproduz (`Iniciar duelo` / `Pausar`), reinicia (`Reiniciar`) e pula direto ao final (`Ver resultado`).
-- `arena-veredito` atualiza o heading de veredito ao finalizar (`<Algoritmo> venceu com <N> operações`, `Empate`, `único que resolveu`, ou aviso `As respostas não são iguais`).
+- `arena-veredito` atualiza o heading de veredito ao finalizar (`<Algoritmo> venceu com <N> operações`, `Empate`, `único que resolveu` ou `Nenhum dos dois encontrou solução`) e exibe o parágrafo de aviso `As respostas não são iguais.` abaixo do veredito quando os resultados divergem.
 
 ## How to get to it (user POV)
 
