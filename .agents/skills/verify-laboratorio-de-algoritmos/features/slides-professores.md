@@ -23,7 +23,7 @@ Preconditions:
 - O servidor local está saudável (`lab-verify.sh doctor --run-id "$RUN_ID"` retorna `DOCTOR_STATUS=HEALTHY`).
 - A aba de verificação está em `http://127.0.0.1:<PORT>/professores`.
 
-- **Configurar algoritmo e opções.** Selecione `Merge Sort` em `Algoritmo` (`openbot_browser.select_option`), altere `Fundo` para `Claro` e `Tamanho` para `Metade do slide`. A prévia do slide atualiza o título para `Merge Sort` e aplica o tema claro sem pseudocódigo lateral.
+- **Configurar algoritmo e opções.** Selecione `Merge Sort` em `Algoritmo` (`openbot_browser.select_option` com `role: "combobox", name: "Algoritmo", exact: true` para não colidir com `Buscar algoritmo`), altere `Fundo` para `Claro` e `Tamanho` para `Metade do slide`. A prévia do slide atualiza o título para `Merge Sort` e aplica o tema claro sem pseudocódigo lateral.
 - **Inspecionar saída Link.** No grupo `Como você vai usar`, clique em `role: "button", name: "Link"`. O campo `role: "textbox", name: "Texto para copiar"` exibe uma URL contendo `/embed/merge-sort` com `fundo=claro` e `tamanho=metade`, e o botão primário muda para `Copiar link`.
 - **Abrir embed gerado.** Navegue para a URL lida de `Texto para copiar` (`openbot_browser.navigate`). A página abre sem a barra `Navegação principal`, exibe o heading `h2` `Merge Sort` e o indicador `passo <k> de <N>`.
 - **Controlar player em tela cheia.** Clique em `role: "button", name: "Avançar"` (ou pressione `ArrowRight`). Quando o modo `Perguntar à turma antes de cada resultado` estiver ativo em um passo de comparação, aparece `Turma: o que acontece agora?` e o botão muda para `Mostrar resposta`; clique novamente para avançar o passo.
@@ -31,7 +31,8 @@ Preconditions:
 
 ## Gotchas
 
-- No modo `Metade do slide`, o pseudocódigo fica oculto na prévia mesmo que a caixa `Pseudocódigo (slide inteiro)` esteja marcada.
+- Em `/professores` existem dois controles com papel `combobox` cujo nome contém `algoritmo`: `Buscar algoritmo` (no cabeçalho) e `Algoritmo` (no formulário). Passe `exact: true` (ou use o `ref` do snapshot) ao selecionar `Algoritmo`.
+- No modo `Metade do slide`, o pseudocódigo fica oculto na prévia e `codigo=0` é forçado na URL de embed, no `SlidePlayer` e no HTML offline, mesmo que a caixa `Pseudocódigo (slide inteiro)` esteja marcada.
 - O botão `Copiar código` / `Copiar link` usa `navigator.clipboard.writeText`; em contexto HTTP sem permissão de clipboard, o status pode retornar `Selecione e copie` em vez de `Copiado` — valide sempre o conteúdo do textarea `Texto para copiar`.
-- As saídas `Arquivo sem internet` e `Imagem do passo` disparam download no navegador (`Arquivo baixado` / `Imagem baixada`); verifique o status retornado e o nome de arquivo exibido no textarea.
+- As saídas `Arquivo sem internet` e `Imagem do passo` disparam download no navegador (`Arquivo baixado` / `Imagem baixada`); verifique o status retornado e o conteúdo do textarea `Texto para copiar` (note que em `Arquivo sem internet`, o textarea exibe `<slug>-<preset>.html` enquanto o arquivo efetivamente baixado usa `<slug>-slide.html` ou `<slug>-metade.html`).
 - A rota `/embed/<slug>` para slugs `em-construcao` ou inexistentes retorna 404.

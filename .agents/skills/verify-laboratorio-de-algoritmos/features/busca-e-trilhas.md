@@ -9,7 +9,7 @@ Busca global e catálogo de trilhas permitem localizar qualquer aula pronta pelo
 - `busca-topo-teclado` navega sugestões com `ArrowDown`/`ArrowUp`, abre a aula com `Enter` e fecha o popover com `Escape`.
 - `busca-topo-vazio` exibe `Nenhum algoritmo encontrado` e o link `Ver todas as trilhas` quando não há correspondência.
 - `trilhas-filtros` filtra `/trilhas` por disciplina (`Todas as disciplinas`, `Projeto e Análise de Algoritmos`, `Algoritmos em Grafos`), seletor `Trilha` e busca textual, e restaura o catálogo com `Limpar filtro`.
-- `trilha-detalhe` abre `/trilhas/[id]` com breadcrumb `Você está em`, pré-requisitos (`O que você precisa saber antes`), lista ordenada `Aulas` (com `Abrir aula`, `Continuar`, `Rever aula` ou `Ver previsão` para `em-construcao`) e gráfico interativo `O que acontece quando a entrada cresce?`.
+- `trilha-detalhe` abre `/trilhas/[id]` com breadcrumb `Você está em`, pré-requisitos (`O que você precisa saber antes`), lista ordenada `Aulas` (com `Abrir aula`, `Continuar`, `Rever aula` ou `Ver previsão` para `em-construcao`) e, nas trilhas com pelo menos uma aula pronta, o gráfico interativo `O que acontece quando a entrada cresce?`.
 
 ## How to get to it (user POV)
 
@@ -40,6 +40,6 @@ Preconditions:
 - Pressionar `/` quando um input, textarea ou select está focado digita `/` no campo em vez de mover o foco para `Buscar algoritmo`.
 - Na página `/trilhas`, o grupo `Filtrar por disciplina` contém apenas `Todas as disciplinas`, `Projeto e Análise de Algoritmos` e `Algoritmos em Grafos` (os cards `Algoritmos e Programação` e `Estruturas de Dados` existem apenas na Home `/`).
 - Na página `/trilhas` existem dois campos de busca com o nome `Buscar algoritmo`: o combobox do cabeçalho (`role: "combobox"`) e o campo de filtro da página (`role: "searchbox"`, id `#buscar-algoritmo`). Use o papel correto para não dirigir o campo errado.
-- Em `/trilhas/[id]`, trilhas de comparação direta (`sorting`, `searching`, `graphs`) usam o grupo `Tamanho da entrada`; as demais trilhas usam o grupo `Algoritmo`. Aulas `em-construcao` (ex.: em `/trilhas/estrutura`) mostram o estado `Em construção: o conteúdo ainda não executa.` e o link `Ver previsão`.
+- Em `/trilhas/[id]`, trilhas de comparação direta (`sorting`, `searching`, `graphs`) usam o grupo `Tamanho da entrada`; as demais trilhas com aulas prontas usam o grupo `Algoritmo`. Trilhas sem aulas prontas (como `/trilhas/estrutura`, onde todas as 4 aulas estão `em-construcao`) omitem a seção `O que acontece quando a entrada cresce?` e exibem `Em construção: o conteúdo ainda não executa.` com o link `Ver previsão`.
 - A busca do topo só retorna as 27 aulas com status `pronto`; as 5 aulas `em-construcao` (`metodo-hungaro`, `componentes-pontes`, `euler-hamilton`, `planaridade`, `representacao`) aparecem em `/trilhas`, mas não nas sugestões do topo.
 - A rota `/embed/*` oculta o cabeçalho (`Topo`), então a busca global não existe nessa rota.
